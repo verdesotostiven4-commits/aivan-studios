@@ -7,6 +7,7 @@ import { HeroFlipWord } from "./BrandMotion";
 
 // La portada rota solo videos. Cada clip tiene su propio fotograma de respaldo.
 const scenes = [
+  { id: "team", src: "/media/hero-scene-10.mp4", poster: "/media/hero-scene-10-poster.webp", position: "56% 18%", mobile: "71% center", caption: "AIVAN STUDIOS · EQUIPO" },
   { id: "planning", src: "/media/hero-scene-07.mp4", poster: "/media/hero-scene-07-poster.webp", position: "center 50%", mobile: "58% center", caption: "ESTRATEGIA · PLANIFICACIÓN" },
   { id: "editing", src: "/media/hero-scene-08.mp4", poster: "/media/hero-scene-08-poster.webp", position: "center 50%", mobile: "55% center", caption: "AIPROD · POSPRODUCCIÓN" },
   { id: "sketch", src: "/media/hero-scene-09.mp4", poster: "/media/hero-scene-09-poster.webp", position: "center 50%", mobile: "55% center", caption: "AIBRAND · IDEAS EN PROCESO" },
