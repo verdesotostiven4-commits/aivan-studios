@@ -5,19 +5,11 @@ import type { CSSProperties } from "react";
 import Wordmark from "./Wordmark";
 import { HeroFlipWord } from "./BrandMotion";
 
-// Secuencia de portada aprobada: seis composiciones fotográficas seleccionadas
-// por el equipo y tres clips de proceso, silenciosos y optimizados para web.
-// Las imágenes son piezas visuales seleccionadas; los videos son clips de apoyo.
+// La portada rota solo videos. Cada clip tiene su propio fotograma de respaldo.
 const scenes = [
-  { id: "studio", kind: "image", src: "/media/hero-scene-01.webp", position: "center 50%", mobile: "68% center", caption: "AIPROD · EN EL SET" },
-  { id: "portrait", kind: "image", src: "/media/hero-scene-02.webp", position: "center 50%", mobile: "64% center", caption: "AIPROD · PRODUCCIÓN" },
-  { id: "planning", kind: "video", src: "/media/hero-scene-07.mp4", poster: "/media/hero-scene-07-poster.webp", position: "center 50%", mobile: "58% center", caption: "ESTRATEGIA · PLANIFICACIÓN" },
-  { id: "branding", kind: "image", src: "/media/hero-scene-03.webp", position: "center 50%", mobile: "58% center", caption: "AIBRAND · DISEÑO" },
-  { id: "editing", kind: "video", src: "/media/hero-scene-08.mp4", poster: "/media/hero-scene-08-poster.webp", position: "center 50%", mobile: "55% center", caption: "AIPROD · POSPRODUCCIÓN" },
-  { id: "plaza", kind: "image", src: "/media/hero-scene-04.webp", position: "center 50%", mobile: "54% center", caption: "AIPROD · EN GALÁPAGOS" },
-  { id: "food", kind: "image", src: "/media/hero-scene-05.webp", position: "center 50%", mobile: "66% center", caption: "AIPROD · GASTRONOMÍA" },
-  { id: "sketch", kind: "video", src: "/media/hero-scene-09.mp4", poster: "/media/hero-scene-09-poster.webp", position: "center 50%", mobile: "55% center", caption: "AIBRAND · IDEAS EN PROCESO" },
-  { id: "coast", kind: "image", src: "/media/hero-scene-06.webp", position: "center 50%", mobile: "52% center", caption: "AIPROD · HISTORIAS DE ISLAS" },
+  { id: "planning", src: "/media/hero-scene-07.mp4", poster: "/media/hero-scene-07-poster.webp", position: "center 50%", mobile: "58% center", caption: "ESTRATEGIA · PLANIFICACIÓN" },
+  { id: "editing", src: "/media/hero-scene-08.mp4", poster: "/media/hero-scene-08-poster.webp", position: "center 50%", mobile: "55% center", caption: "AIPROD · POSPRODUCCIÓN" },
+  { id: "sketch", src: "/media/hero-scene-09.mp4", poster: "/media/hero-scene-09-poster.webp", position: "center 50%", mobile: "55% center", caption: "AIBRAND · IDEAS EN PROCESO" },
 ] as const;
 
 type IntroStage = "opening" | "exit" | "done";
@@ -75,8 +67,7 @@ export default function CinematicHero() {
     return () => observer.disconnect();
   }, []);
 
-  // Load the next frames eagerly. Lazy background images previously kept the
-  // sequence waiting forever on a slide that had never been requested.
+  // Preload posters so each transition has a frame ready before playback.
   useEffect(() => {
     let live = true;
     const preloaders = scenes.map((scene, index) => {
@@ -89,7 +80,7 @@ export default function CinematicHero() {
         if (!live) return;
         setFailed((previous) => previous.map((failedBefore, i) => i === index ? true : failedBefore));
       };
-      image.src = scene.kind === "video" ? scene.poster : scene.src;
+      image.src = scene.poster;
       return image;
     });
     return () => {
@@ -112,7 +103,7 @@ export default function CinematicHero() {
     });
   }, [current, heroReady, inView, reduced, failed]);
 
-  // Escenas automáticas, sin contadores, barras, botones, rótulos ni pistas sobre la fotografía.
+  // Avanza solo a clips con un fotograma disponible.
   useEffect(() => {
     if (reduced || !heroReady || !inView) return;
     const timer = window.setInterval(() => {
@@ -181,12 +172,12 @@ export default function CinematicHero() {
       <section className={`cinematic-hero${heroReady ? " is-ready" : ""}${inView ? " is-in-viewport" : ""}`} ref={heroRef} id="inicio">
         <div className="cinema-backdrops" aria-hidden="true">
           {scenes.map((scene, index) => {
-            const active = current === index && loaded[index] && !failed[index];
+            const active = current === index && !failed[index];
             const mediaStyle = {
               "--hero-position": scene.position,
               "--hero-mobile-position": scene.mobile,
             } as CSSProperties;
-            return scene.kind === "video" ? (
+            return (
               <video
                 key={scene.id}
                 ref={(node) => { videoRefs.current[index] = node; }}
@@ -202,20 +193,6 @@ export default function CinematicHero() {
                 tabIndex={-1}
                 aria-hidden="true"
                 onLoadedMetadata={() => setLoaded((values) => values[index] ? values : values.map((value, i) => i === index ? true : value))}
-                onError={() => setFailed((values) => values.map((value, i) => i === index ? true : value))}
-              />
-            ) : (
-              <img
-                key={scene.id}
-                src={scene.src}
-                className={`cinema-photo${active ? " is-current" : ""}`}
-                style={mediaStyle}
-                alt=""
-                loading="eager"
-                fetchPriority={index === 0 ? "high" : "low"}
-                decoding="async"
-                draggable={false}
-                onLoad={() => setLoaded((values) => values[index] ? values : values.map((value, i) => i === index ? true : value))}
                 onError={() => setFailed((values) => values.map((value, i) => i === index ? true : value))}
               />
             );

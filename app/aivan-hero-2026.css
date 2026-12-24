@@ -1,7 +1,7 @@
-/* AIVAN 2026: art direction for the user-selected 16:9 photo/video sequence.
+/* AIVAN 2026: art direction for the 16:9 video sequence.
    Kept isolated so the rest of the original site remains unchanged. */
 .cinematic-hero .cinema-backdrops{
-  background:#111015 url("/media/hero-2026-studio-camera.webp") center center/cover no-repeat;
+  background:#111015;
 }
 .cinematic-hero .cinema-photo,
 .cinematic-hero .cinema-video{
