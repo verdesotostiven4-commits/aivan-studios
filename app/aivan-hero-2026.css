@@ -41,6 +41,7 @@
 @media (max-width:760px){
   .cinematic-hero .cinema-video[data-scene="team"]{
     height:clamp(345px,54svh,580px);
+    filter:contrast(1.035) brightness(1.15);
     mask-image:linear-gradient(#000 44%,transparent);
   }
 }

@@ -7,7 +7,7 @@ import { HeroFlipWord } from "./BrandMotion";
 
 // La portada rota solo videos. Cada clip tiene su propio fotograma de respaldo.
 const scenes = [
-  { id: "team", src: "/media/hero-scene-10.mp4", poster: "/media/hero-scene-10-poster.webp", position: "66% 18%", mobile: "66% center", caption: "AIVAN STUDIOS · EQUIPO" },
+  { id: "team", src: "/media/hero-scene-10.mp4?v=full", poster: "/media/hero-scene-10-poster.webp", position: "66% 18%", mobile: "78% center", caption: "AIVAN STUDIOS · EQUIPO" },
   { id: "planning", src: "/media/hero-scene-07.mp4", poster: "/media/hero-scene-07-poster.webp", position: "center 50%", mobile: "58% center", caption: "ESTRATEGIA · PLANIFICACIÓN" },
   { id: "editing", src: "/media/hero-scene-08.mp4", poster: "/media/hero-scene-08-poster.webp", position: "center 50%", mobile: "55% center", caption: "AIPROD · POSPRODUCCIÓN" },
   { id: "sketch", src: "/media/hero-scene-09.mp4", poster: "/media/hero-scene-09-poster.webp", position: "center 50%", mobile: "55% center", caption: "AIBRAND · IDEAS EN PROCESO" },
@@ -23,6 +23,7 @@ export default function CinematicHero() {
   const [loaded, setLoaded] = useState<boolean[]>(() => scenes.map(() => false));
   const [failed, setFailed] = useState<boolean[]>(() => scenes.map(() => false));
   const [inView, setInView] = useState(true);
+  const [pageVisible, setPageVisible] = useState(true);
   const heroRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
@@ -90,35 +91,60 @@ export default function CinematicHero() {
     };
   }, []);
 
-  // Only the visible video is played: no offscreen decoding, no sound.
-  // Video autoplay is muted; reduced-motion visitors keep a static cover.
   useEffect(() => {
-    videoRefs.current.forEach((video, index) => {
-      if (!video) return;
-      if (index === current && heroReady && inView && !reduced && !failed[index]) {
-        try { video.currentTime = 0; } catch { /* Video metadata is still loading. */ }
-        void video.play().catch(() => { /* Poster stays visible if autoplay is restricted. */ });
-      } else {
-        video.pause();
-      }
-    });
-  }, [current, heroReady, inView, reduced, failed]);
+    const onVisibilityChange = () => setPageVisible(!document.hidden);
+    onVisibilityChange();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, []);
 
-  // Avanza solo a clips con un fotograma disponible.
+  // Solo rebobinar al volver a elegir un clip. Al regresar a la portada
+  // o a la pestaña, continuar desde el fotograma donde se pausó.
   useEffect(() => {
-    if (reduced || !heroReady || !inView) return;
-    const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      setCurrent((previous) => {
-        for (let step = 1; step <= scenes.length; step += 1) {
-          const next = (previous + step) % scenes.length;
-          if (loaded[next] && !failed[next]) return next;
+    const video = videoRefs.current[current];
+    if (video && video.currentTime > 0) video.currentTime = 0;
+  }, [current]);
+
+  const playing = heroReady && inView && pageVisible && !reduced;
+  const unavailable = failed[current];
+
+  useEffect(() => {
+    const video = videoRefs.current[current];
+    if (!video || !playing || unavailable) return;
+    void video.play().catch(() => { /* Si el navegador bloquea autoplay, se conserva la portada. */ });
+    return () => video.pause();
+  }, [current, playing, unavailable]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const advance = () => {
+      for (let step = 1; step < scenes.length; step += 1) {
+        const next = (current + step) % scenes.length;
+        if (loaded[next] && !failed[next]) {
+          setCurrent(next);
+          return;
         }
-        return previous;
-      });
-    }, 6700);
-    return () => window.clearInterval(timer);
-  }, [reduced, heroReady, inView, loaded, failed]);
+      }
+    };
+    const video = videoRefs.current[current];
+    if (failed[current] || !video) {
+      advance();
+      return;
+    }
+
+    // El reel tiene su propio montaje. Esperar el final real incluso si
+    // la conexión se interrumpe. Los otros clips mantienen su cadencia.
+    if (scenes[current].id === "team") {
+      if (video.ended) {
+        advance();
+        return;
+      }
+      video.addEventListener("ended", advance);
+      return () => video.removeEventListener("ended", advance);
+    }
+    const timer = window.setTimeout(advance, 6700);
+    return () => window.clearTimeout(timer);
+  }, [current, playing, loaded, failed]);
 
   // No misleading sound toggle. A gentle one-shot brand cue is unlocked by
   // the first genuine gesture, since browsers prohibit audible autoplay.
@@ -189,7 +215,7 @@ export default function CinematicHero() {
                 style={mediaStyle}
                 muted
                 playsInline
-                loop
+                loop={scene.id !== "team"}
                 preload="none"
                 disablePictureInPicture
                 tabIndex={-1}
