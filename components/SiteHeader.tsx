@@ -6,7 +6,7 @@ import BrandAsset from "./BrandAsset";
 const links = [
   ["Qué es AIVAN", "#aivan"],
   ["Servicios", "#servicios"],
-  ["Nuestro método", "#proceso"],
+  ["Cómo trabajamos", "#proceso"],
   ["Contacto", "#contacto"],
 ] as const;
 

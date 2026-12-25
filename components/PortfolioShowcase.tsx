@@ -71,7 +71,7 @@ export default function PortfolioShowcase() {
       <div className="portfolio-heading" data-reveal>
         <div>
           <p className="micro-label">UNA MIRADA A LO QUE HACEMOS</p>
-          <h2 id="gallery-title">Ideas para <em>explorar.</em></h2>
+          <h2 id="gallery-title">Ideas para <em className="av-script">explorar.</em></h2>
         </div>
         <div>
           <p>Una selección de referencias visuales que exploran diferentes posibilidades del branding, el diseño y la producción audiovisual.</p>

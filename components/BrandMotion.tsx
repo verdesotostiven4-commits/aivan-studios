@@ -6,17 +6,7 @@ export function HeroFlipWord({ text }: { text: string }) {
   return (
     <span className="hero-flip-word" aria-label={text}>
       <span className="hero-flip-base" aria-hidden="true">
-        {Array.from(text).map((char, index) => (
-          <span
-            className="hero-flip-char"
-            key={`${char}-${index}`}
-            style={{
-              ["--flip-delay" as string]: `${0.18 + index * 0.07}s`,
-            }}
-          >
-            {char === " " ? "\u00a0" : char}
-          </span>
-        ))}
+        <span className="hero-flip-char" style={{ ["--flip-delay" as string]: "0.18s" }}>{text}</span>
       </span>
       <span className="hero-evolution-color" aria-hidden="true">{text}</span>
       <span className="hero-evolution-wipe" aria-hidden="true" />
@@ -440,7 +430,7 @@ export function StatementMaskReveal() {
 
       <div className="statement-mask-reveal" aria-hidden="true">
         <span className="statement-mask-kicker">LO QUE HAY DETRÁS</span>
-        <h2>Empezamos<br /><strong>entendiendo.</strong></h2>
+        <h2>Empezamos<br /><strong className="av-ink">entendiendo.</strong></h2>
         <div className="statement-mask-tags">
           <span>ESTRATEGIA</span><span>CONTEXTO</span><span>DIRECCIÓN</span><span>PROPÓSITO</span>
         </div>

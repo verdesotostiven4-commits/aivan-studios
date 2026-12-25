@@ -27,6 +27,7 @@ import "./aivan-hero-2026.css";
 import "./aivan-textual-alignment.css";
 import "./aivan-pdf-final.css";
 import "./aivan-aipacks-method-footer-v2.css";
+import "./aivan-studio.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://aivan-studios.vercel.app"),

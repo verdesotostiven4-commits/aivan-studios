@@ -1,3 +1,8 @@
+"use client";
+
+import { useState } from "react";
+import StudioFolder from "./StudioFolder";
+
 const plans = [
   {
     code: "01", name: "MINI", eyebrow: "AIPACK MINI", label: "Empieza con dirección.",
@@ -17,24 +22,36 @@ const plans = [
 ] as const;
 
 export default function AipackPlans() {
+  const [index, setIndex] = useState<number | null>(null);
+  const plan = index === null ? null : plans[index];
   return (
-    <div className="aipack-plans" id="aipacks" aria-labelledby="aipack-plans-heading" data-reveal>
-      <div className="aipack-plans-intro">
-        <div className="aipack-intro-brand"><p className="aipack-brand-word" aria-label="AIPACKS">AIPACKS</p><h3 id="aipack-plans-heading">Las tres especialidades<br /><span>en un solo acompañamiento.</span></h3></div>
-        <p>Integramos branding, marketing creativo y producción audiovisual en paquetes de acompañamiento que mantienen tu marca activa, coherente y con dirección.</p>
-      </div>
-      <div className="aipack-plans-grid">
-        {plans.map((plan) => (
-          <article className={`aipack-plan aipack-plan--${plan.name.toLowerCase()}${plan.name === "ULTRA" ? " is-featured" : ""}`} key={plan.name}>
-            <div className="aipack-plan-top"><span>{plan.eyebrow}</span><span>{plan.name === "MINI" ? "14 DÍAS" : "MENSUAL"}</span></div>
-            {plan.name === "ULTRA" && <p className="aipack-plan-difference"><span aria-hidden="true">✦</span> LA OPCIÓN MÁS COMPLETA · Gestión mensual de redes</p>}
-            <div><h4>{plan.label}</h4><p>{plan.ideal}</p></div>
-            <div className="aipack-plan-includes"><span>¿QUÉ INCLUYE?</span><ul>{plan.includes.map((item) => <li key={item}>{item}</li>)}</ul></div>
-            <a className="aipack-plan-cta" href="#brief">Consultar {plan.name} <span aria-hidden="true">↗</span></a>
-          </article>
+    <div className="av-wrap" data-reveal>
+      <h2>AIPACKS</h2>
+      <p>Integramos branding, marketing creativo y producción audiovisual en un solo plan para tu negocio.</p>
+      <div className="av-pack-grid" role="group" aria-label="Elige un paquete para ver qué incluye">
+        {plans.map((item, i) => (
+          <button key={item.name} type="button" aria-expanded={index === i} aria-controls="av-includes"
+            onClick={() => setIndex(index === i ? null : i)} data-pack={item.name}>
+            <StudioFolder />
+            <strong>{item.eyebrow}<span aria-hidden="true">{index === i ? "−" : "+"}</span></strong>
+            <small>{i === 0 ? "14 días" : "Mensual"}</small>
+          </button>
         ))}
       </div>
-      <p className="aipack-plans-note">El alcance final, calendario y presupuesto se confirman en la conversación inicial según las necesidades de cada proyecto.</p>
+      <div id="av-includes" aria-live="polite" hidden={!plan}>
+        {plan && <article key={plan.name}>
+          <div>
+            <p className="micro-label">{plan.eyebrow} · {index === 0 ? "14 DÍAS" : "MENSUAL"}</p>
+            <h3>{plan.label}</h3><p>{plan.ideal}</p>
+          </div>
+          <div>
+            <h4>¿Qué incluye?</h4>
+            <ul>{plan.includes.map(item => <li key={item}>{item}</li>)}</ul>
+          </div>
+          <a className="av-link" href="#brief">Consultar {plan.name} <span aria-hidden="true">↗</span></a>
+          <small>Confirmamos el alcance, el calendario y el presupuesto contigo antes de empezar.</small>
+        </article>}
+      </div>
     </div>
   );
 }

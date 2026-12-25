@@ -1,0 +1,168 @@
+/* AIVAN • Identidad y recorrido de la portada */
+#main-content {
+  --av-spectrum: linear-gradient(100deg, #f2c12b 2%, #ff7126 25%, #e71d56 44%, #b21796 57%, #745fe9 76%, #45bcff 98%);
+  --av-edge: clamp(20px, 5.5vw, 90px);
+  --av-space: clamp(60px, 8vw, 128px);
+}
+.av-wrap { width: min(calc(100% - 2 * var(--av-edge)), 1270px); margin-inline: auto }
+#main-content :is(#aivan, #proceso, #servicios, #aipacks, #brief, #contacto) { scroll-margin-top: 80px }
+#main-content :is(.av-script,.av-ink,.hero-flip-word) {
+  font-family: "Bumbbled",var(--av-script),cursive;
+  font-weight: 400; font-style: normal; letter-spacing: 0; text-transform: none;
+}
+#inicio.cinematic-hero h1 .hero-flip-word { line-height: 1.45; font-size: .93em; margin-block: -.08em -.1em; padding-inline: .05em!important }
+#inicio h1 .hero-flip-base { margin-inline: -.05em; padding-inline: .05em }
+#inicio.cinematic-hero h1 .hero-evolution-color { padding-inline: .05em; background-image: var(--av-spectrum)!important }
+#main-content .av-ink {
+  display: inline-block; background: var(--av-spectrum); color: transparent;
+  background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.55; margin: -.12em -.05em; padding: 0 .06em; white-space: nowrap;
+}
+#galeria #gallery-title .av-script { color: white; background: none; -webkit-text-fill-color: white; line-height: 1.45 }
+.av-story, .av-services, .av-packs, .av-bridge { padding-block: var(--av-space) }
+.av-story { background: #fff; text-align: center }
+.av-story h2,.av-services h2 { font-size: clamp(39px, 6vw, 88px); line-height: 1.04; letter-spacing: -.068em; font-weight: 650; margin: 25px 0 }
+.av-story h2 .av-ink { font-size: .87em }
+.av-story-body,.av-packs .av-wrap>p,.av-question-intro>p:last-child {
+  font-size: clamp(16px,1.45vw,21px); line-height: 1.55; letter-spacing: -.018em; max-width: 665px; margin: 24px auto; color: #505058; text-wrap: pretty;
+}
+.av-link { display: inline-flex; align-items: center; gap: 18px; font-size: clamp(14px,1.12vw,17px); color: inherit; font-weight: 650; text-decoration: none; padding-block: 9px; border-bottom: 1px solid currentColor }
+.av-link span { font-size: 1.3em; transition: transform .25s }
+.av-link:hover span { transform: translate(3px,-3px) }
+.av-values { display: flex; margin: 48px auto 0; padding: 0; list-style: none; flex-wrap: wrap; gap: 20px clamp(20px,3.5vw,56px); justify-content: center; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; font-weight: 700 }
+.av-values li { display: flex; gap: 10px; align-items: center }
+.av-values li::before { content:''; width: 8px; height: 8px; border-radius: 50%; background: #f4b812 }
+.av-values li:nth-child(2)::before { background: #ed236c }
+.av-values li:nth-child(3)::before { background: #348bf5 }
+.av-values li:nth-child(4)::before { background: var(--av-spectrum) }
+
+/* Cada carpeta incluye lomo, hoja e icono vectorial. */
+.av-services { background: #f6f6f6; text-align: center }
+[data-dept="AIBRAND"] { --av-tab: linear-gradient(105deg,#e1b600,#ff630d); --av-front: linear-gradient(104deg,#dfb92b,#fbc034 27%,#ff7042) }
+[data-dept="AIMARK"] { --av-tab: linear-gradient(103deg,#ff5312,#cc0065 40%,#7d50e4); --av-front: linear-gradient(103deg,#ff6939,#ee2586 40%,#a949df 81%,#7b66e8) }
+[data-dept="AIPROD"] { --av-tab: linear-gradient(105deg,#685bea,#109cf5 66%,#77d5ff); --av-front: linear-gradient(105deg,#8170ee,#509aff 48%,#1bb9f9 80%,#8ee3ff) }
+.av-categories { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 900px; gap: 8px; margin: 55px auto 0 }
+.av-categories button, .av-pack-grid button {
+  appearance: none; background: none; padding: 0; border: 0; color: inherit; cursor: pointer; position: relative;
+}
+.av-categories button { padding: 0 0 21px; color: #65646c; border-bottom: 1px solid #ceced3 }
+.av-categories button:after { content:''; position: absolute; inset: auto 0 -2px; height: 4px; border-radius: 20px; background: var(--av-tab); transform: scaleX(0); transition: transform .35s ease }
+.av-categories button:is(:hover,[aria-pressed=true]) { color: #08080b }
+.av-categories button[aria-pressed=true]:after { transform: scaleX(1) }
+.av-categories button:hover:not([aria-pressed=true]):after { transform: scaleX(.2) }
+.av-categories strong { display: block; font-size: clamp(17px,2.4vw,35px); letter-spacing: -.055em; font-weight: 800 }
+.av-categories span { display: block; margin-top: 5px; font-size: clamp(12px,1.12vw,16px); line-height: 1.35 }
+#servicios #service-detail { background: none; padding: 0; margin: 0; border: 0; color: inherit }
+.av-explorer ul { display: flex; padding: 0; list-style: none; justify-content: center; flex-wrap: wrap; gap: 2%; row-gap: 32px; margin: clamp(38px,5vw,69px) 0 38px }
+.av-explorer li { width: 18.4%; animation: av-arrive .5s cubic-bezier(.18,.76,.24,1) backwards }
+.av-explorer h3 { font-size: clamp(17px,1.46vw,22px); line-height: 1.14; letter-spacing: -.035em; max-width: 15ch; margin: 22px auto 10px; text-wrap: balance }
+.av-explorer li p { margin: 0 auto; color: #575661; line-height: 1.5; font-size: clamp(14px,1.04vw,16px); max-width: 25ch; text-wrap: pretty }
+.av-folder { display: block; position: relative; width: min(72%,150px); aspect-ratio: 1.31; margin-inline: auto; perspective: 530px; filter: drop-shadow(-3px 6px 5px #25202d22); transition: transform .4s cubic-bezier(.2,.78,.32,1) }
+.av-folder:before, .av-cover,.av-sheet { position: absolute; display: grid; place-items: center; border-radius: 6% / 8% }
+.av-folder:before { content:''; inset: 0; background: var(--av-tab); clip-path: polygon(0 0,29% 0,37% 10%,94% 10%,98% 11%,100% 15%,100% 100%,0 100%) }
+.av-sheet { inset: 19% 5% 7%; background: #fff; transition: transform .35s }
+.av-cover { inset: 26% 0 0; color: white; background: var(--av-front); border-radius: 4% 4% 6% 6% / 6% 6% 10% 10%; transform-origin: center bottom; transition: transform .35s; box-shadow: inset 1px 1px 2px #ffffff35 }
+.av-cover svg { display: block; width: 36%; height: auto }
+.av-explorer li:hover .av-folder,.av-pack-grid button:is(:hover,:focus-visible,[aria-expanded=true]) .av-folder { transform: translateY(-6px) }
+:is(.av-explorer li:hover,.av-pack-grid button:is(:hover,:focus-visible,[aria-expanded=true])) .av-cover { transform: rotateX(-22deg) }
+:is(.av-explorer li:hover,.av-pack-grid button:is(:hover,:focus-visible,[aria-expanded=true])) .av-sheet { transform: translateY(-10%) }
+@keyframes av-arrive { from { opacity: 0; transform: translateY(22px) scale(.96) } to { opacity: 1; transform: none } }
+
+/* Planes */
+.av-packs { background: #070709; color: white; text-align: center }
+.av-packs h2 { font-size: clamp(56px,9vw,136px); line-height: .95; letter-spacing: -.08em; margin: 0; font-weight: 800 }
+.av-packs .av-wrap>p { color: #d3d3d9; max-width: 590px }
+.av-pack-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3%; max-width: 930px; margin: clamp(46px,6vw,88px) auto 0; align-items: end }
+.av-pack-grid button { --av-tab: linear-gradient(115deg,#eaab00 7%,#ec6501 28%,#d10062 77%); --av-front: radial-gradient(ellipse at 0% 100%,#a8e2ff 2%,transparent 65%),radial-gradient(ellipse at 100% 100%,#6955ed 5%,transparent 65%),linear-gradient(125deg,#ffc023,#d3006a 84%); padding-block: 10px }
+.av-pack-grid .av-folder { width: min(74%,200px); filter: drop-shadow(0 10px 16px #0008) }
+.av-pack-grid [data-pack=MINI] .av-folder { width: min(59%,159px); aspect-ratio: 1.04 }
+.av-pack-grid [data-pack=ULTRA] .av-folder:before { height: 110%; top: -10% }
+.av-pack-grid [data-pack=ULTRA] .av-folder:after { content:''; position: absolute; top: 7%; left: 5%; right: 5%; height: 5%; border-radius: 30px 30px 0 0; background: white; z-index: -1 }
+.av-pack-grid [data-pack=ULTRA] .av-folder:before { z-index: -2 }
+.av-pack-grid .av-cover .wordmark { width: 58%; height: auto; color: white }
+.av-pack-grid strong { display: flex; align-items: center; justify-content: center; gap: .45em; margin-top: 22px; font-size: clamp(14px,2vw,26px); letter-spacing: -.045em }
+.av-pack-grid strong span { font-weight: 400 }
+.av-pack-grid small { display: block; margin-top: 6px; color: #bbbcc5; font-size: 14px }
+#av-includes { margin: 38px auto 0; max-width: 960px; text-align: left }
+#av-includes article { display: grid; grid-template-columns: 1fr 1.05fr; gap: 24px 6%; padding: clamp(22px,4vw,54px); align-items: start; border: 1px solid #ffffff30; border-radius: 24px; background: #131316; animation: av-arrive .35s ease both }
+#av-includes h3 { font-size: clamp(28px,3.4vw,52px); letter-spacing: -.055em; line-height: 1.04; margin: 16px 0 }
+#av-includes h4 { font-size: 18px; margin: 0 0 12px }
+#av-includes p,#av-includes small { color: #c4c5cd; line-height: 1.5; margin: 0 }
+#av-includes ul { margin: 0; list-style: none; padding: 0 }
+#av-includes li { border-top: 1px solid #ffffff24; padding-block: 8px; line-height: 1.35 }
+#av-includes li:before { content: "✓"; margin-right: 10px }
+#av-includes .av-link { justify-self: start }
+
+/* Una sola transición de color para la secuencia completa. */
+.av-spectrum { background: radial-gradient(ellipse at 8% 12%,#ffcf2a,transparent 46%),radial-gradient(ellipse at 96% 92%,#55cafa,transparent 48%),linear-gradient(120deg,#ff8032 12%,#ec2875 48%,#6b51df 83%) }
+.av-bridge { padding-inline: var(--av-edge) }
+.av-bridge .bridge-sequence { max-width: 1270px; margin: auto; padding: 0; background: none; border: 0 }
+.av-bridge .bridge-sequence .bridge-flow-card { color: #0b0b0d; background: white; border: 0; min-width: 0; box-shadow: 0 12px 35px #2b153219 }
+.av-bridge .bridge-flow-card:is(.bridge-node, .is-active) strong {
+  color: #0b0b0d; -webkit-text-fill-color: currentColor; background: none; letter-spacing: -.025em; font-size: clamp(17px,1.55vw,23px)
+}
+.av-bridge .bridge-flow-card small { font-size: clamp(14px,1.1vw,17px); color: #303038 }
+.av-bridge .bridge-flow-arrow { color: white }
+#proceso .process-rail { grid-template-columns: repeat(3,minmax(0,1fr)) }
+#proceso .process-rail h3 { max-width: none; font-size: clamp(22px,2.05vw,31px); letter-spacing: -.045em }
+#proceso .process-rail p { font-size: clamp(15px,1.2vw,18px); color: #4e4e58 }
+#proceso .process-rail article { justify-content: start; gap: 30px; min-height: 0; padding-block: 30px }
+#proceso .section-intro h2 { font-size: clamp(36px,4.6vw,72px); line-height: 1.06; text-wrap: balance }
+#proceso .method-takeaways { max-width: 1312px }
+#proceso .statement-mask-reveal h2 .av-ink { font-size: .86em; font-weight: 400 }
+@media(max-width: 1000px) {
+  .av-explorer li { width: 30.5% }
+}
+@media(max-width: 920px) {
+  #proceso .process-rail { grid-template-columns: 1fr }
+  #proceso .process-rail article { display: grid; grid-template-columns: 48px minmax(0,1fr); gap: 12px; padding-inline: 0; border-right: 0; border-bottom: 1px solid #ddd }
+  #proceso .process-rail:before,#proceso .process-rail:after { display: none }
+}
+@media(max-width: 640px) {
+  .av-story h2,.av-services h2 { font-size: clamp(29px,8.25vw,49px) }
+  .av-story h2 .av-ink { display: block; width: max-content; margin: .04em auto; font-size: 1.06em }
+  .av-values { display: grid; grid-template-columns: auto auto; margin-top: 38px; gap: 16px 28px; font-size: 10px }
+  .av-categories { margin-top: 36px; gap: 5px; align-items: stretch }
+  .av-categories button { display: flex; flex-direction: column; align-items: center; padding-bottom: 12px }
+  .av-categories span { font-size: clamp(11px,3.2vw,14px); max-width: 12ch; text-wrap: balance }
+  .av-explorer li { width: 48% }
+  .av-explorer li p { font-size: 13.5px; line-height: 1.42 }
+  .av-explorer h3 { font-size: 17px; margin: 17px auto 8px }
+  .av-explorer .av-link { gap: 8px; font-size: 13px }
+  .av-pack-grid { gap: 2% }
+  .av-pack-grid .av-folder { width: 91% }
+  .av-pack-grid [data-pack=MINI] .av-folder { width: 72% }
+  .av-pack-grid button strong { font-size: clamp(11px,3.2vw,17px); letter-spacing: -.045em; gap: 3px; margin-top: 16px }
+  .av-pack-grid button small { font-size: 12px }
+  #av-includes article { grid-template-columns: minmax(0,1fr); font-size: 15px }
+  #av-includes { margin: 26px auto 0 }
+}
+
+.av-signoff,.av-legal,.av-credits { background: #050506; color: white }
+.av-signoff { padding: clamp(36px,5vw,72px) 0 32px; text-align: center }
+.av-signoff p { margin: 0 0 12px; color: #dadadd; font-size: clamp(15px,1.4vw,20px); letter-spacing: -.03em }
+.av-signoff p * { color: white; -webkit-text-fill-color: white; background: none }
+.av-signoff h2 { margin: 0; font-size: clamp(23px,2.4vw,37px); font-weight: 560; line-height: 1.14; letter-spacing: -.045em; text-wrap: balance }
+.av-credits,.av-legal,.av-legal nav,.av-credits>div { display: flex; align-items: center; justify-content: center; flex-wrap: wrap }
+.av-credits { gap: clamp(24px,5vw,70px); padding: 18px var(--av-edge) 42px }
+.av-credits .wordmark { width: clamp(104px,10vw,144px) }
+.av-credits>div { gap: 14px }
+.av-credits>div>span:first-child { color: #c3c3ca; text-transform: uppercase; letter-spacing: .12em; font-size: 10px }
+.av-credits .aivan-brand-asset { width: 76px; height: 42px; display: grid; place-items: center; filter: brightness(0) invert(1) }
+.av-credits .aivan-brand-asset--bystiven { width: 50px; height: 50px }
+.av-credits .aivan-brand-asset img { display: block; width: 100%; height: 100%; max-height: 50px; object-fit: contain; transform: none }
+.av-legal { border-top: 1px solid #ffffff28; justify-content: space-between; padding: 24px var(--av-edge); font-size: 13px; color: #d6d6db; gap: 18px }
+.av-legal p { margin: 0 }
+.av-legal nav { gap: 14px 20px }
+.av-legal a { text-decoration: none }
+.av-legal a:hover { text-decoration: underline; color: white }
+@media(max-width: 850px) {
+  .av-legal { justify-content: center; text-align: center }
+  .av-credits>div { flex-direction: column; gap: 10px }
+}
+@media(max-width: 560px) {
+  .av-credits>a { flex-basis: 100%; display: grid; place-items: center }
+}
+@media(prefers-reduced-motion:reduce) {
+  .av-explorer li, #av-includes article, .av-folder, .av-cover, .av-sheet, .av-categories button:after, .av-link span { transition: none; animation: none }
+}
