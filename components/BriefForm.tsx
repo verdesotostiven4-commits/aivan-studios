@@ -10,12 +10,13 @@ export default function BriefForm() {
   const [done, setDone] = useState(false);
   const [message, setMessage] = useState("");
   const stage = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
+  const previous = useRef({ step, done });
   const sending = useRef(false);
   const last = step === steps.length - 1;
 
   useEffect(() => {
-    if (first.current) { first.current = false; return; }
+    if (previous.current.step === step && previous.current.done === done) return;
+    previous.current = { step, done };
     stage.current?.focus({ preventScroll: true });
     stage.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [step, done]);
@@ -128,7 +129,7 @@ export default function BriefForm() {
               {field("name", labels.name)}
               {field("phone", labels.phone, false, "Puedes usar tu número de Ecuador o incluir el código de tu país.")}
               <div className="av-consent">
-                <input type="checkbox" id="av-accept" required checked={form.privacyAccepted} onChange={e => update("privacyAccepted",e.target.checked)} />
+                <input type="checkbox" id="av-accept" aria-label="He leído el aviso de privacidad y autorizo a AIVAN a usar estos datos para atender mi solicitud." required checked={form.privacyAccepted} onChange={e => update("privacyAccepted",e.target.checked)} />
                 <span><label htmlFor="av-accept">He leído el </label><a href="/privacidad" target="_blank" rel="noopener noreferrer">aviso de privacidad</a><label htmlFor="av-accept"> y autorizo a AIVAN a usar estos datos para atender mi solicitud.</label></span>
               </div>
             </>}

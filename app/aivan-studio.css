@@ -5,7 +5,6 @@
   --av-space: clamp(60px, 8vw, 128px);
 }
 .av-wrap { width: min(calc(100% - 2 * var(--av-edge)), 1270px); margin-inline: auto }
-#main-content :is(#aivan, #proceso, #servicios, #aipacks, #brief, #contacto) { scroll-margin-top: 80px }
 #main-content :is(.av-script,.av-ink,.hero-flip-word) {
   font-family: "Bumbbled",var(--av-script),cursive;
   font-weight: 400; font-style: normal; letter-spacing: 0; text-transform: none;
@@ -55,7 +54,7 @@
 #servicios #service-detail { background: none; padding: 0; margin: 0; border: 0; color: inherit }
 .av-explorer ul { display: flex; padding: 0; list-style: none; justify-content: center; flex-wrap: wrap; gap: 2%; row-gap: 32px; margin: clamp(38px,5vw,69px) 0 38px }
 .av-explorer li { width: 18.4%; animation: av-arrive .5s cubic-bezier(.18,.76,.24,1) backwards }
-.av-explorer h3 { font-size: clamp(17px,1.46vw,22px); line-height: 1.14; letter-spacing: -.035em; max-width: 15ch; margin: 22px auto 10px; text-wrap: balance }
+.av-explorer h3 { font-size: clamp(17px,1.46vw,22px); line-height: 1.14; letter-spacing: -.035em; min-height: 2.28em; max-width: 15ch; margin: 22px auto 10px; text-wrap: balance }
 .av-explorer li p { margin: 0 auto; color: #575661; line-height: 1.5; font-size: clamp(14px,1.04vw,16px); max-width: 25ch; text-wrap: pretty }
 .av-folder { display: block; position: relative; width: min(72%,150px); aspect-ratio: 1.31; margin-inline: auto; perspective: 530px; filter: drop-shadow(-3px 6px 5px #25202d22); transition: transform .4s cubic-bezier(.2,.78,.32,1) }
 .av-folder:before, .av-cover,.av-sheet { position: absolute; display: grid; place-items: center; border-radius: 6% / 8% }
@@ -102,7 +101,8 @@
   color: #0b0b0d; -webkit-text-fill-color: currentColor; background: none; letter-spacing: -.025em; font-size: clamp(17px,1.55vw,23px)
 }
 .av-bridge .bridge-flow-card small { font-size: clamp(14px,1.1vw,17px); color: #303038 }
-.av-bridge .bridge-flow-arrow { color: white }
+.av-bridge .bridge-flow-arrow { color: #151518; background: #fff; font-size: 18px; font-weight: 650 }
+.av-bridge .bridge-node-index { color: #595963; font-size: 10px }
 #proceso .process-rail { grid-template-columns: repeat(3,minmax(0,1fr)) }
 #proceso .process-rail h3 { max-width: none; font-size: clamp(22px,2.05vw,31px); letter-spacing: -.045em }
 #proceso .process-rail p { font-size: clamp(15px,1.2vw,18px); color: #4e4e58 }
@@ -142,6 +142,7 @@
 .av-signoff { padding: clamp(36px,5vw,72px) 0 32px; text-align: center }
 .av-signoff p { margin: 0 0 12px; color: #dadadd; font-size: clamp(15px,1.4vw,20px); letter-spacing: -.03em }
 .av-signoff p * { color: white; -webkit-text-fill-color: white; background: none }
+.av-signoff .flip-fade-word { width: auto; text-align: left }
 .av-signoff h2 { margin: 0; font-size: clamp(23px,2.4vw,37px); font-weight: 560; line-height: 1.14; letter-spacing: -.045em; text-wrap: balance }
 .av-credits,.av-legal,.av-legal nav,.av-credits>div { display: flex; align-items: center; justify-content: center; flex-wrap: wrap }
 .av-credits { gap: clamp(24px,5vw,70px); padding: 18px var(--av-edge) 42px }
@@ -172,7 +173,7 @@
 .av-contact #brief { width: min(100%,840px); background: white; border-radius: clamp(22px,3vw,42px); padding: clamp(24px,5vw,66px); margin-inline: auto; box-shadow: 0 18px 65px #280a3726 }
 .av-question-intro h2 { font-size: clamp(32px,4.4vw,62px); line-height: 1.02; letter-spacing: -.06em; margin: 12px 0 18px }
 .av-question-intro>p:last-child { font-size: clamp(15px,1.25vw,18px); margin: 0 0 36px }
-.av-stage { scroll-margin-top: 108px; outline: none }
+.av-stage { scroll-margin-top: 8px; outline: none }
 .av-stage form { position: relative }
 .av-stage fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
 .av-progress { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; margin-bottom: 30px }
@@ -196,6 +197,7 @@
 .av-consent { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; line-height: 1.5 }
 .av-options input,.av-consent input { flex: 0 0 auto; margin: 0; width: 18px; height: 18px; accent-color: #0a0a0e; cursor: pointer }
 .av-consent input { margin-top: 2px }
+.av-contact input,.av-contact textarea { scroll-margin-block: 18px }
 .av-error { font-size: 15px; color: #a01838; line-height: 1.5; margin: 22px 0 0 }
 .av-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px }
 .av-controls button,.av-thanks button { font-weight: 650; font-size: 15px; color: #16161a; padding: 14px 0; background: none; border: 0; cursor: pointer }

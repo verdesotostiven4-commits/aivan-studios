@@ -1,5 +1,7 @@
 # AIVAN STUDIOS
 
+[Estado del proyecto, decisiones y cómo retomar el trabajo](CONTINUIDAD.md)
+
 Sitio web y panel interno de leads para AIVAN STUDIOS.
 
 ## Qué ya está funcionando

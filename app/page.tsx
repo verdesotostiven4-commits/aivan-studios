@@ -1,3 +1,4 @@
+import { Pacifico } from "next/font/google";
 import HomeMotion from "@/components/HomeMotion";
 import SiteHeader from "@/components/SiteHeader";
 import CinematicHero from "@/components/CinematicHero";
@@ -7,8 +8,6 @@ import ServiceExplorer from "@/components/ServiceExplorer";
 import AipackPlans from "@/components/AipackPlans";
 import FooterVideo from "@/components/FooterVideo";
 import { BridgeSequence, FlipFadeWord, StatementMaskReveal } from "@/components/BrandMotion";
-
-import { Pacifico } from "next/font/google";
 
 // Referencia manuscrita provisional hasta recibir el archivo web del estudio.
 const accent = Pacifico({ weight: "400", subsets: ["latin"], display: "swap", variable: "--av-script" });
