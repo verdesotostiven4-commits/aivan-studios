@@ -35,14 +35,16 @@ El recorrido sigue `components/BriefForm.tsx` → `app/api/brief/route.ts` → f
 
 ## Pendientes en orden de prioridad
 
-1. Verificar el proyecto Supabase existente. Con acceso autorizado, comprobar la función desplegada, el guardado y la lectura en el panel con una solicitud de prueba identificada. Revisar que el equipo tenga acceso y que las notas se mantengan separadas. Confirmar el mecanismo de respaldo antes del lanzamiento. Evitar crear una segunda base por error.
-2. Sustituir Pacifico provisional por **Bumbbled Regular** al recibir el archivo y la confirmación de uso web. Aplicar a «evolucionar», «Damos dirección» y «entendiendo» con degradado y a «explorar» en blanco. El nuevo título del método ya no contiene «propósito». Revisar la lectura en móvil.
-3. Confirmar los colores exactos, los dos logos y las descripciones cortas. Mientras tanto se usan la referencia del minimanual y las marcas existentes sin estirarlas.
+1. El responsable no encuentra el acceso a la cuenta de Supabase. Comprobar el [proyecto original](https://supabase.com/dashboard/project/nfwteklhqnkzlqnnhtem). Si no se recupera, se prefiere una cuenta nueva. Existe un [plan de instalación para un proyecto vacío](supabase/setup/README.md). Una cuenta nueva no trae las solicitudes anteriores. Probar primero la recepción y el panel en un entorno separado y revisar si hay datos que recuperar antes de cambiar producción.
+2. Stiven entregó el TTF de **Bumbbled Regular**. Se verificaron los caracteres de «evolucionar», «Damos dirección» y «entendiendo» con degradado y «explorar» en blanco. El nuevo título del método ya no contiene «propósito». Sigue Pacifico hasta confirmar el permiso de uso web comercial. El TTF sigue en el chat de origen, fuera del repositorio. Al retomar en otra cuenta podría hacer falta adjuntarlo otra vez.
+3. Conservar la paleta del minimanual y el logo vectorial existente. Alexander comentó al cierre de la llamada que un logo se veía estirado y que enviaría dos archivos. No especificó las dos variantes. Solo reemplazarlos si llegan. Los HEX son códigos de color opcionales para precisar los tonos del manual. Revisar descripciones cortas con el equipo.
 4. Recibir los clips finales numerados, con el lugar del reel actual en el orden de reproducción, y las piezas con textos del carrusel. Mantener el material vigente hasta que llegue el nuevo.
 5. Cuando se elija el dominio, configurar DNS, URL canónica y las direcciones de retorno de acceso al panel. No se eligió ni compró dominio en esta entrega.
 
 ## Última revisión
 
+- La versión `f7035d0` de `main` llegó a producción. GitHub Actions pasó y se verificó la portada a 320, 390 y 430 px. Los cambios posteriores de documentación y preparación de Supabase no crean una cuenta ni cambian el destino de los datos.
+- El borrador SQL coincide con los 18 campos que envía la función, los ocho estados y los campos de fichas y notas. Las cuatro pruebas de datos pasaron. Aún no se ha ejecutado el SQL en PostgreSQL ni se ha comprobado un envío real. El siguiente paso es conectar Supabase con acceso a la organización elegida.
 - 25 de diciembre de 2026 · Rama `aivan/ajustes-estudio`. Cambios visuales en `decad90` y formulario y panel en `91d092b`. La revisión de contraste, accesibilidad, pruebas y documentación en `9608e28` llegó a producción y se verificaron la portada y el acceso al panel.
 - Se revisaron servicios a 320 px, paquetes a 390 px y formulario a 430 px. El titular de portada sobresalía en 320 px. Se ajustó la escala móvil y se permitió el salto de línea para fuentes grandes. Comprobar el último commit de esta rama frente a producción.
 - Vercel compiló las vistas previas. En Chrome de escritorio se recorrieron las categorías, las tres carpetas de paquetes, las cuatro etapas del formulario, el caso sin redes y el regreso al paso anterior. No se envió una solicitud real.
