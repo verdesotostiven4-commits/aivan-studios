@@ -6,16 +6,16 @@
 }
 .av-wrap { width: min(calc(100% - 2 * var(--av-edge)), 1270px); margin-inline: auto }
 #main-content :is(.av-script,.av-ink,.hero-flip-word) {
-  font-family: "Bumbbled",var(--av-script),cursive;
+  font-family: var(--av-script),cursive;
   font-weight: 400; font-style: normal; letter-spacing: 0; text-transform: none;
 }
-#inicio.cinematic-hero h1 .hero-flip-word { line-height: 1.45; font-size: .93em; margin-block: -.08em -.1em; padding-inline: .05em!important }
+#inicio.cinematic-hero h1 .hero-flip-word { line-height: 1.35; font-size: 1.06em; margin-block: -.05em -.1em; padding-inline: .05em!important }
 #inicio h1 .hero-flip-base { margin-inline: -.05em; padding-inline: .05em }
 #inicio.cinematic-hero h1 .hero-evolution-color { padding-inline: .05em; background-image: var(--av-spectrum)!important }
 #main-content .av-ink {
   display: inline-block; background: var(--av-spectrum); color: transparent;
   background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  line-height: 1.55; margin: -.12em -.05em; padding: 0 .06em; white-space: nowrap;
+  line-height: 1.55; margin: -.12em -.12em -.12em -.05em; padding: 0 .13em 0 .06em; white-space: nowrap;
 }
 #galeria #gallery-title .av-script { color: white; background: none; -webkit-text-fill-color: white; line-height: 1.45 }
 .av-story, .av-services, .av-packs, .av-bridge { padding-block: var(--av-space) }

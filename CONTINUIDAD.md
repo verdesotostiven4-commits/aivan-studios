@@ -35,13 +35,15 @@ El recorrido sigue `components/BriefForm.tsx` → `app/api/brief/route.ts` → f
 
 ## Pendientes en orden de prioridad
 
-1. El responsable no encuentra el acceso a la cuenta de Supabase. Comprobar el [proyecto original](https://supabase.com/dashboard/project/nfwteklhqnkzlqnnhtem). Si no se recupera, se prefiere una cuenta nueva. Existe un [plan de instalación para un proyecto vacío](supabase/setup/README.md). Una cuenta nueva no trae las solicitudes anteriores. Probar primero la recepción y el panel en un entorno separado y revisar si hay datos que recuperar antes de cambiar producción.
-2. Stiven entregó el TTF de **Bumbbled Regular**. Se verificaron los caracteres de «evolucionar», «Damos dirección» y «entendiendo» con degradado y «explorar» en blanco. El nuevo título del método ya no contiene «propósito». Sigue Pacifico hasta confirmar el permiso de uso web comercial. El TTF sigue en el chat de origen, fuera del repositorio. Al retomar en otra cuenta podría hacer falta adjuntarlo otra vez.
+1. Stiven decidió continuar con una cuenta nueva de Supabase. Queda pendiente el alta y la conexión. Seguir el [plan de instalación para un proyecto vacío](supabase/setup/README.md) sin modificar el [proyecto original](https://supabase.com/dashboard/project/nfwteklhqnkzlqnnhtem). Probar primero la recepción y el panel en un entorno separado y revisar si hay solicitudes anteriores que recuperar antes del cambio de producción.
+2. Conservar **Bumbbled Regular** solo en «evolucionar.», «Damos dirección» y «entendiendo.» con degradado y en «explorar.» en blanco. El texto actual del método ya no contiene «propósito». Stiven confirmó el permiso de uso web. La copia web de app/fonts contiene los glifos necesarios para estas cuatro expresiones. Regenerarla desde el TTF original si cambia el texto y se necesitan otras letras.
 3. Conservar la paleta del minimanual y el logo vectorial existente. Alexander comentó al cierre de la llamada que un logo se veía estirado y que enviaría dos archivos. No especificó las dos variantes. Solo reemplazarlos si llegan. Los HEX son códigos de color opcionales para precisar los tonos del manual. Revisar descripciones cortas con el equipo.
 4. Recibir los clips finales numerados, con el lugar del reel actual en el orden de reproducción, y las piezas con textos del carrusel. Mantener el material vigente hasta que llegue el nuevo.
 5. Cuando se elija el dominio, configurar DNS, URL canónica y las direcciones de retorno de acceso al panel. No se eligió ni compró dominio en esta entrega.
 
 ## Última revisión
+
+- 25 de diciembre de 2026 · Se sustituyó Pacifico por Bumbbled Regular local en la rama de trabajo. Se comprobó que los contornos y anchos de los 20 caracteres usados coinciden con los del TTF original. La paleta, los logos, los videos y las fotos se mantienen en espera de material nuevo. Para verificar la publicación, comparar el commit de la fuente con la producción de Vercel.
 
 - La versión `f7035d0` de `main` llegó a producción. GitHub Actions pasó y se verificó la portada a 320, 390 y 430 px. Los cambios posteriores de documentación y preparación de Supabase no crean una cuenta ni cambian el destino de los datos.
 - El borrador SQL coincide con los 18 campos que envía la función, los ocho estados y los campos de fichas y notas. Las cuatro pruebas de datos pasaron. Aún no se ha ejecutado el SQL en PostgreSQL ni se ha comprobado un envío real. El siguiente paso es conectar Supabase con acceso a la organización elegida.

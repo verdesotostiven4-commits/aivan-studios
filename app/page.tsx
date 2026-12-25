@@ -1,4 +1,4 @@
-import { Pacifico } from "next/font/google";
+import localFont from "next/font/local";
 import HomeMotion from "@/components/HomeMotion";
 import SiteHeader from "@/components/SiteHeader";
 import CinematicHero from "@/components/CinematicHero";
@@ -9,8 +9,14 @@ import AipackPlans from "@/components/AipackPlans";
 import FooterVideo from "@/components/FooterVideo";
 import { BridgeSequence, FlipFadeWord, StatementMaskReveal } from "@/components/BrandMotion";
 
-// Referencia manuscrita provisional hasta recibir el archivo web del estudio.
-const accent = Pacifico({ weight: "400", subsets: ["latin"], display: "swap", variable: "--av-script" });
+// Subconjunto de Bumbbled para las cuatro expresiones de la marca.
+const accent = localFont({
+  src: "./fonts/Bumbbled-Regular.woff2",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+  variable: "--av-script",
+});
 
 const processSteps = [
   ["01", "Nos reunimos", "Conocemos tu negocio y te proponemos cómo mejorarlo."],
