@@ -126,7 +126,8 @@
   .cinematic-hero .cinema-scroll-hint{display:block!important}
 }
 @media(max-width:760px){
-  .cinematic-hero h1{font-size:clamp(34px,9.2vw,68px)!important;line-height:.99!important}
+  .cinematic-hero h1{font-size:clamp(1.625rem,8.95vw,68px)!important;line-height:.99!important}
+  .cinematic-hero h1 .cinema-line--white{width:auto;white-space:normal;text-wrap:balance}
   .cinematic-hero h1 .cinema-line--color{margin-top:-.085em!important}
   .cinematic-hero .cinema-counter,.cinematic-hero .cinema-scroll-hint{bottom:calc(env(safe-area-inset-bottom, 0px) + 44px)!important}
   .cinema-scroll-hint{font-size:0!important;letter-spacing:.07em!important}

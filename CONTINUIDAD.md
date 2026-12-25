@@ -43,6 +43,7 @@ El recorrido sigue `components/BriefForm.tsx` → `app/api/brief/route.ts` → f
 
 ## Última revisión
 
-- 25 de diciembre de 2026 · Rama `aivan/ajustes-estudio`. Cambios visuales en `decad90` y formulario y panel en `91d092b`. Consultar el historial para la revisión final de contraste, accesibilidad, pruebas y documentación.
+- 25 de diciembre de 2026 · Rama `aivan/ajustes-estudio`. Cambios visuales en `decad90` y formulario y panel en `91d092b`. La revisión de contraste, accesibilidad, pruebas y documentación en `9608e28` llegó a producción y se verificaron la portada y el acceso al panel.
+- Se revisaron servicios a 320 px, paquetes a 390 px y formulario a 430 px. El titular de portada sobresalía en 320 px. Se ajustó la escala móvil y se permitió el salto de línea para fuentes grandes. Comprobar el último commit de esta rama frente a producción.
 - Vercel compiló las vistas previas. En Chrome de escritorio se recorrieron las categorías, las tres carpetas de paquetes, las cuatro etapas del formulario, el caso sin redes y el regreso al paso anterior. No se envió una solicitud real.
 - Para repetir las pruebas de datos con Node 22.14 o posterior, ejecutar `node --experimental-strip-types --test tests/first-contact.mjs`. Ejecutar también `npm run typecheck` y `npm run build` con dependencias instaladas. El ensayo de guardado se hizo con almacenamiento simulado. Queda pendiente comprobarlo en Supabase.
