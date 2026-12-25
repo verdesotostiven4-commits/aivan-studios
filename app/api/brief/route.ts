@@ -1,3 +1,4 @@
+import { parseAnswers, toLead, version } from "@/lib/first-contact";
 import { NextRequest, NextResponse } from "next/server";
 
 // The project's public Supabase endpoint is not a secret. Its Edge Function
@@ -36,10 +37,22 @@ export async function POST(request: NextRequest) {
       return reply("Confirma que leíste el aviso de privacidad para enviar tu solicitud.", 400);
     }
 
+    const fields = payload as Record<string, unknown>;
+    let body = raw;
+    // Older tabs may still submit the original brief during a rollout.
+    if (fields.version !== undefined) {
+      if (fields.version !== version || fields.companyWebsite !== "") return reply("Revisa los datos e intenta nuevamente.", 400);
+      const answers = parseAnswers(fields);
+      if (!answers) return reply("Revisa las respuestas y tu número de contacto.", 400);
+      const lead = toLead(answers);
+      if (lead.challenge.length > 900 || lead.goal.length > 900) return reply("Acorta las respuestas e intenta de nuevo.", 400);
+      body = JSON.stringify({ ...lead, utm: fields.utm });
+    }
+
     const upstream = await fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: raw,
+      body,
       cache: "no-store",
       signal: AbortSignal.timeout(14_000),
     });
@@ -49,6 +62,12 @@ export async function POST(request: NextRequest) {
     if (!upstream.ok || data.ok !== true) {
       const message = typeof data.message === "string" ? data.message.slice(0, 220) : "No pudimos recibir el brief. Inténtalo nuevamente.";
       return reply(message, upstream.status >= 400 && upstream.status < 600 ? upstream.status : 502);
+    }
+    if (data.duplicate === true) {
+      return reply("Recibimos una solicitud reciente con ese contacto. No se guardó otra copia. Si cambiaste algo, espera 90 segundos antes de reenviarla.", 409);
+    }
+    if (fields.version === version && !data.id) {
+      return reply("No pudimos confirmar el registro. Conservamos tus respuestas en esta página.", 502);
     }
     return NextResponse.json({ ok: true }, { status: 200, headers: { "Cache-Control": "no-store" } });
   } catch (error) {

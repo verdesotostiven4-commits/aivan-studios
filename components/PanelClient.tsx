@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
+import { labels, offline, readDetails } from "@/lib/first-contact";
 import Wordmark from "./Wordmark";
 
 type Lead = {
@@ -36,6 +37,36 @@ function whatsAppHref(raw: string | null): string | null {
   if (!/^\d{8,15}$/.test(digits)) return null;
   if (!explicit && !(digits.startsWith("593") && digits.length === 12)) return null;
   return `https://wa.me/${digits}`;
+}
+
+function ClientAnswers({ lead }: { lead: Lead }) {
+  const info = readDetails(lead.challenge, lead.goal);
+  const rows = info ? [
+    [labels.businessName, lead.business_name], [labels.industry, lead.industry],
+    [labels.value, info.value], [labels.difference, info.difference],
+    [labels.island, lead.city], [labels.location, info.location], [labels.networks, info.networks],
+    [labels.website, lead.website || offline], [labels.challenge, info.challenge],
+    [labels.goal, info.goal], [labels.productFocus, lead.product_focus],
+    [labels.competitors, info.competitors], [labels.area, info.area],
+  ] : [
+    ["¿A qué se dedica?", lead.industry], ["¿Qué quiere impulsar?", lead.product_focus],
+    ["Reto principal", lead.challenge], ["Objetivo", lead.goal], ["Presupuesto", lead.budget],
+    ["Ciudad", lead.city], ["Redes", lead.networks?.join(", ")], ["Web o red", lead.website],
+  ];
+  return (
+    <div className="detail-section av-detail">
+      <h3>Contacto</h3>
+      <dl>
+        <div><dt>Nombre</dt><dd>{lead.contact_name}</dd></div>
+        {lead.phone && <div><dt>WhatsApp</dt><dd>{lead.phone}</dd></div>}
+        {lead.email && <div><dt>Correo</dt><dd>{lead.email}</dd></div>}
+      </dl>
+      <h3>Respuestas de la solicitud</h3>
+      {rows.map(([question, answer]) => (
+        <div className="brief-answer" key={question}><span>{question}</span><p>{answer || "Sin respuesta"}</p></div>
+      ))}
+    </div>
+  );
 }
 
 export default function PanelClient() {
@@ -93,7 +124,7 @@ export default function PanelClient() {
   }, []);
 
   useEffect(() => {
-    if (!session) { setAllowed(null); setLoading(false); return; }
+    if (!session) { setAllowed(null); setLeads([]); setSelectedId(null); setNotes([]); setNoteDraft(''); setLoading(false); return; }
     setLoading(true);
     loadLeads();
   }, [session, loadLeads]);
@@ -106,12 +137,12 @@ export default function PanelClient() {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "leads" }, (payload) => {
         const lead = payload.new as Lead;
         if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
-          new Notification(`Nuevo brief · ${lead.business_name || "AIVAN"}`, {
+          new Notification(`Nueva solicitud · ${lead.business_name || "AIVAN"}`, {
             body: `${lead.contact_name || "Nuevo contacto"} · ${serviceLabels[lead.service] || "Servicio por definir"}`,
             tag: `aivan-lead-${lead.id}`,
           });
         }
-        setPanelMessage(`Nuevo brief recibido: ${lead.business_name || "sin nombre"}.`);
+        setPanelMessage(`Nueva solicitud de ${lead.business_name || "sin nombre"}.`);
         loadLeads();
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "leads" }, () => loadLeads())
@@ -176,11 +207,10 @@ export default function PanelClient() {
   const filtered = leads.filter((lead) => {
     const statusOk = filter === "todos" || lead.status === filter;
     const q = search.trim().toLowerCase();
-    const searchOk = !q || [lead.business_name, lead.contact_name, lead.email || "", lead.city || "", lead.service].some((v) => v.toLowerCase().includes(q));
+    const searchOk = !q || [lead.business_name, lead.contact_name, lead.phone || "", lead.email || "", lead.city || "", lead.service].some((v) => v.toLowerCase().includes(q));
     return statusOk && searchOk;
   });
 
-  const counts = { nuevo: leads.filter((x) => x.status === "nuevo").length, revision: leads.filter((x) => x.status === "revision").length, contactado: leads.filter((x) => x.status === "contactado").length, reunion: leads.filter((x) => x.status === "reunion").length };
 
   if (!supabase) return <div className="panel-center"><div className="panel-login"><Wordmark /><h1>Falta configurar Supabase.</h1><p>Añade las variables públicas del proyecto para activar el panel.</p></div></div>;
 
@@ -196,6 +226,8 @@ export default function PanelClient() {
     </div>
   );
 
+  if (allowed === null) return <div className="panel-center" role="status">{panelMessage || "Verificando el acceso…"}</div>;
+
   if (allowed === false) return (
     <div className="panel-center"><div className="panel-login"><Wordmark /><p className="micro-label">SIN ACCESO</p><h1>Este correo no está autorizado.</h1><p>{session.user.email}</p><p>Pide al administrador de AIVAN que agregue este correo al panel.</p><button className="button button-dark" onClick={signOut}>Cerrar sesión</button></div></div>
   );
@@ -204,32 +236,30 @@ export default function PanelClient() {
     <div className="crm-shell">
       <aside className="crm-sidebar">
         <a href="/"><Wordmark /></a>
-        <nav aria-label="Panel AIVAN"><button className="active" aria-current="page">◉ <span>Leads</span></button></nav>
+        <nav aria-label="Panel AIVAN"><button className="active" aria-current="page">◉ <span>Solicitudes</span></button></nav>
         <div className="crm-user"><span>{session.user.email?.slice(0,1).toUpperCase()}</span><div><strong>Equipo AIVAN</strong><small>{session.user.email}</small></div><button onClick={signOut} title="Cerrar sesión">↗</button></div>
       </aside>
 
       <main className="crm-main" id="main-content">
-        <header className="crm-top"><div><p className="micro-label">PANEL DE OPORTUNIDADES</p><h1>Leads y briefs.</h1></div><div className="crm-top-actions">{notificationPermission === "default" && <button type="button" className="button button-quiet" onClick={requestNotifications}>Activar avisos</button>}{notificationPermission === "granted" && <span className="crm-live-indicator" title="Avisos activados"><i /> Avisos activos</span>}<a href="/" className="button button-quiet">Ver sitio ↗</a></div></header>{panelMessage && <p className="crm-notice" role="status" aria-live="polite">{panelMessage}</p>}
-        <section className="crm-metrics"><article><span>Nuevos</span><strong>{counts.nuevo}</strong></article><article><span>En revisión</span><strong>{counts.revision}</strong></article><article><span>Contactados</span><strong>{counts.contactado}</strong></article><article><span>Reuniones</span><strong>{counts.reunion}</strong></article></section>
+        <header className="crm-top"><div><p className="micro-label">AIVAN STUDIOS</p><h1>Solicitudes de clientes.</h1></div><div className="crm-top-actions">{notificationPermission === "default" && <button type="button" className="button button-quiet" onClick={requestNotifications}>Activar avisos</button>}{notificationPermission === "granted" && <span className="crm-live-indicator" title="Avisos activados"><i /> Avisos activos</span>}<a href="/" className="button button-quiet">Ver sitio ↗</a></div></header>{panelMessage && <p className="crm-notice" role="status" aria-live="polite">{panelMessage}</p>}
         <section className={`crm-workspace${selected ? " has-selection" : ""}`}>
           <div className="crm-list-pane">
-            <div className="crm-filters"><input aria-label="Buscar leads" placeholder="Buscar negocio, contacto o ciudad…" value={search} onChange={(e) => setSearch(e.target.value)} /><select aria-label="Filtrar por estado" value={filter} onChange={(e) => setFilter(e.target.value)}><option value="todos">Todos los estados</option>{statuses.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}</select></div>
-            <div className="crm-list-head"><span>{filtered.length} oportunidades</span><small>Actualización en tiempo real</small></div>
+            <div className="crm-filters"><input aria-label="Buscar solicitudes" placeholder="Buscar negocio, persona, teléfono o lugar…" value={search} onChange={(e) => setSearch(e.target.value)} /><select aria-label="Filtrar por estado" value={filter} onChange={(e) => setFilter(e.target.value)}><option value="todos">Todos los estados</option>{statuses.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}</select></div>
+            <div className="crm-list-head"><span>{filtered.length} solicitudes</span><small>Actualización en tiempo real</small></div>
             <div className="lead-list">
               {loading && <div className="crm-empty">Cargando…</div>}
-              {!loading && filtered.length === 0 && <div className="crm-empty"><strong>No hay leads aquí.</strong><span>Los nuevos briefs aparecerán automáticamente.</span></div>}
-              {filtered.map((lead) => <button key={lead.id} className={`lead-row${selectedId === lead.id ? " selected" : ""}`} onClick={() => setSelectedId(lead.id)}><span className="lead-avatar">{lead.business_name.slice(0,2).toUpperCase()}</span><span className="lead-main"><strong>{lead.business_name}</strong><small>{lead.contact_name} · {serviceLabels[lead.service]}</small></span><span className={`status-pill status-${lead.status}`}>{statusLabels[lead.status]}</span><time>{formatDate(lead.created_at)}</time><b>›</b></button>)}
+              {!loading && filtered.length === 0 && <div className="crm-empty"><strong>No hay solicitudes aquí.</strong><span>Los nuevos mensajes aparecerán automáticamente.</span></div>}
+              {filtered.map((lead) => <button key={lead.id} className={`lead-row${selectedId === lead.id ? " selected" : ""}`} onClick={() => { if (selectedId !== lead.id) setNoteDraft(""); setSelectedId(lead.id); }}><span className="lead-avatar">{lead.business_name.slice(0,2).toUpperCase()}</span><span className="lead-main"><strong>{lead.business_name}</strong><small>{lead.contact_name} · {serviceLabels[lead.service]}</small></span><span className={`status-pill status-${lead.status}`}>{statusLabels[lead.status]}</span><time>{formatDate(lead.created_at)}</time><b>›</b></button>)}
             </div>
           </div>
 
-          <aside className="lead-detail" aria-label="Detalle del lead">
-            {!selected ? <div className="crm-empty"><strong>Selecciona un lead.</strong><span>Aquí aparecerá el brief completo.</span></div> : <>
+          <aside className="lead-detail" aria-label="Detalle de la solicitud">
+            {!selected ? <div className="crm-empty"><strong>Selecciona una solicitud.</strong><span>Aquí verás todas las respuestas.</span></div> : <>
               <button type="button" className="detail-back" onClick={() => setSelectedId(null)}>← Volver a la lista</button><div className="detail-head"><div className="lead-avatar large">{selected.business_name.slice(0,2).toUpperCase()}</div><div><p className="micro-label">{serviceLabels[selected.service]}</p><h2>{selected.business_name}</h2><span>{selected.contact_name}</span></div></div>
               <div className="detail-status"><span>Estado</span><select value={selected.status} onChange={(e) => updateStatus(e.target.value)}>{statuses.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}</select></div>
-              <div className="detail-actions">{selectedWhatsAppHref ? <a className="action-primary" href={selectedWhatsAppHref} target="_blank" rel="noopener noreferrer">Responder por WhatsApp ↗</a> : selected.phone ? <span className="contact-phone-warning">Revisa el número de WhatsApp: debe incluir un código de país válido.</span> : null}{selected.email && <a href={`mailto:${selected.email}`}>Enviar correo</a>}{selected.website && <a href={externalHref(selected.website)} target="_blank" rel="noreferrer">Abrir web / red ↗</a>}</div>
-              <div className="detail-section"><h3>Contacto</h3><dl><div><dt>Nombre</dt><dd>{selected.contact_name}</dd></div><div><dt>Correo</dt><dd>{selected.email || "—"}</dd></div><div><dt>Teléfono</dt><dd>{selected.phone || "—"}</dd></div><div><dt>Ciudad</dt><dd>{selected.city || "—"}</dd></div><div><dt>Web / red</dt><dd>{selected.website || "—"}</dd></div></dl></div>
-              <div className="detail-section"><h3>Brief</h3><div className="brief-answer"><span>¿A qué se dedica?</span><p>{selected.industry || "—"}</p></div><div className="brief-answer"><span>¿Qué quiere impulsar?</span><p>{selected.product_focus || "—"}</p></div><div className="brief-answer"><span>Reto principal</span><p>{selected.challenge || "—"}</p></div><div className="brief-answer"><span>Objetivo</span><p>{selected.goal || "—"}</p></div><div className="brief-answer"><span>Presupuesto</span><p>{selected.budget || "Por definir"}</p></div>{selected.networks?.length > 0 && <div className="detail-chips">{selected.networks.map((n) => <span key={n}>{n}</span>)}</div>}</div>
-              <div className="detail-section notes-section"><h3>Notas internas</h3><form onSubmit={addNote}><textarea value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} placeholder="Añade contexto para el equipo…" rows={3} maxLength={1200} /><button className="button button-dark" disabled={!noteDraft.trim()}>Guardar nota</button></form>{notes.map((note) => <article key={note.id}><p>{note.body}</p><small>{note.author_email || "AIVAN"} · {formatDate(note.created_at)}</small></article>)}</div>
+              <div className="detail-actions">{selectedWhatsAppHref ? <a className="action-primary" href={selectedWhatsAppHref} target="_blank" rel="noopener noreferrer">Responder por WhatsApp ↗</a> : selected.phone ? <span className="contact-phone-warning">Revisa el número de WhatsApp: debe incluir un código de país válido.</span> : null}{selected.email && <a href={`mailto:${selected.email}`}>Enviar correo</a>}{selected.website && !readDetails(selected.challenge,selected.goal) && <a href={externalHref(selected.website)} target="_blank" rel="noreferrer">Abrir web / red ↗</a>}</div>
+              <ClientAnswers lead={selected} />
+              <div className="detail-section notes-section"><h3>Notas internas</h3><form onSubmit={addNote}><textarea value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} placeholder="Añade contexto para el equipo…" rows={3} maxLength={1200} /><button className="button button-dark" disabled={!noteDraft.trim()}>Guardar nota</button></form>{notes.filter(note => note.lead_id === selected.id).map((note) => <article key={note.id}><p>{note.body}</p><small>{note.author_email || "AIVAN"} · {formatDate(note.created_at)}</small></article>)}</div>
             </>}
           </aside>
         </section>

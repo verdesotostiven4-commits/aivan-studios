@@ -166,3 +166,57 @@
 @media(prefers-reduced-motion:reduce) {
   .av-explorer li, #av-includes article, .av-folder, .av-cover, .av-sheet, .av-categories button:after, .av-link span { transition: none; animation: none }
 }
+
+/* Primer acercamiento */
+.av-contact { padding: var(--av-space) var(--av-edge) clamp(44px,5vw,76px) }
+.av-contact #brief { width: min(100%,840px); background: white; border-radius: clamp(22px,3vw,42px); padding: clamp(24px,5vw,66px); margin-inline: auto; box-shadow: 0 18px 65px #280a3726 }
+.av-question-intro h2 { font-size: clamp(32px,4.4vw,62px); line-height: 1.02; letter-spacing: -.06em; margin: 12px 0 18px }
+.av-question-intro>p:last-child { font-size: clamp(15px,1.25vw,18px); margin: 0 0 36px }
+.av-stage { scroll-margin-top: 108px; outline: none }
+.av-stage form { position: relative }
+.av-stage fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
+.av-progress { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; margin-bottom: 30px }
+.av-progress h3,.av-thanks h3 { margin: 0; font-size: clamp(23px,2.2vw,32px); letter-spacing: -.04em; line-height: 1.14 }
+.av-progress span { color: #555562; font-size: 14px }
+.av-progress progress { grid-column: 1/-1; width: 100%; height: 5px; appearance: none; background: #ededf1; border: 0; border-radius: 8px; accent-color: black; overflow: hidden }
+.av-progress progress::-webkit-progress-bar { background: #ededf1 }
+.av-progress progress::-webkit-progress-value { background: #0c0c0e }
+.av-progress progress::-moz-progress-bar { background: #0c0c0e }
+.av-trap { position: absolute; left: -9999px; height: 1px; width: 1px; opacity: 0; pointer-events: none }
+.av-questions { display: grid; gap: 25px }
+.av-field { display: grid; gap: 9px; min-width: 0 }
+.av-field>span,.av-options legend { font-size: clamp(16px,1.25vw,18px); line-height: 1.36; letter-spacing: -.015em; font-weight: 650; padding: 0 }
+.av-field>small { color: #5d5d65; line-height: 1.4; font-size: 14px }
+.av-field input,.av-field textarea { resize: vertical; width: 100%; min-width: 0; border: 1px solid #cbccd1; background: #fafafa; color: #101013; border-radius: 12px; padding: 13px 15px; font-size: 16px; line-height: 1.45 }
+.av-field :is(input,textarea):focus { outline: 2px solid #16161b; outline-offset: 1px; background: white }
+.av-options>div { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px }
+.av-options>div label { display: flex; align-items: center; padding: 11px 14px; gap: 9px; border: 1px solid #d4d4dc; border-radius: 12px; line-height: 1.35; font-size: 15px; cursor: pointer }
+.av-options>div label:has(input:checked) { border-color: #0c0c10; background: #f2f2f5; box-shadow: inset 0 0 0 .5px #101012 }
+.av-options .av-field { margin-top: 18px }
+.av-consent { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; line-height: 1.5 }
+.av-options input,.av-consent input { flex: 0 0 auto; margin: 0; width: 18px; height: 18px; accent-color: #0a0a0e; cursor: pointer }
+.av-consent input { margin-top: 2px }
+.av-error { font-size: 15px; color: #a01838; line-height: 1.5; margin: 22px 0 0 }
+.av-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px }
+.av-controls button,.av-thanks button { font-weight: 650; font-size: 15px; color: #16161a; padding: 14px 0; background: none; border: 0; cursor: pointer }
+.av-stage button.av-next { background: #0b0b0f; color: white; margin-left: auto; padding: 16px 24px; border-radius: 30px }
+.av-stage button:disabled { opacity: .65; cursor: wait }
+.av-social { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 28px auto 0; max-width: 840px }
+.av-social a { background: #0b0b0e; display: flex; align-items: center; gap: 14px; padding: 17px clamp(14px,2vw,24px); text-decoration: none; color: #fff; border-radius: 18px; font-size: 14px; line-height: 1.4; min-width: 0; flex: 1 1 auto; justify-content: center; overflow-wrap: anywhere }
+.av-social strong { display: block; font-size: 16px }
+.av-social a:hover,.av-stage button.av-next:hover { background: #242429 }
+.av-social svg { width: 24px; height: 24px; stroke: white; stroke-width: 1.85; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none }
+.av-detail,.av-detail * { overflow-wrap: anywhere; -webkit-user-select: text!important; user-select: text!important }
+.av-detail h3 { margin-top: 24px }
+.av-detail .brief-answer span { text-transform: none; font-size: 14px; line-height: 1.4; letter-spacing: 0; color: #51515c }
+.av-detail .brief-answer p { white-space: pre-wrap; line-height: 1.5 }
+@media(max-width: 690px) {
+  .av-contact { padding-inline: 13px }
+  .av-contact #brief { padding: 30px 20px }
+  .av-stage button.av-next { padding-inline: 17px }
+  .av-social { gap: 8px; margin-top: 18px }
+  .av-social a { padding: 12px; gap: 9px; font-size: 12px; border-radius: 13px }
+  .av-social strong { font-size: 14px }
+  .av-social svg { width: 21px; height: 21px }
+  .av-options>div label { font-size: 14px; padding: 10px 12px }
+}
