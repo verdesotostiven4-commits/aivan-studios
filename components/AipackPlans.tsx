@@ -24,16 +24,57 @@ const plans = [
 export default function AipackPlans() {
   const [index, setIndex] = useState<number | null>(null);
   const detailsRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const scrollRequest = useRef(0);
   const revealPlan = (next: number | null) => {
+    // Invalidate any pending scroll when the user closes or changes the package.
+    const request = ++scrollRequest.current;
     setIndex(next);
     if (next === null) return;
-    // Wait for React to reveal the details before positioning them in the viewport.
+
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
+        if (request !== scrollRequest.current) return;
         const details = detailsRef.current;
-        if (!details) return;
-        const top = details.getBoundingClientRect().top + window.scrollY - 92;
-        window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+        const grid = gridRef.current;
+        if (!details || !grid || details.hidden) return;
+
+        const detailRect = details.getBoundingClientRect();
+        const gridRect = grid.getBoundingClientRect();
+        const viewport = window.visualViewport?.height ?? window.innerHeight;
+        const viewportOffset = window.visualViewport?.offsetTop ?? 0;
+        const header = Math.min(110, viewport * 0.2) + viewportOffset;
+        const bottom = viewportOffset + viewport - 24;
+        // The first part of the contents should be visible, while the last
+        // folder row stays on screen so switching packages remains effortless.
+        const usefulDetail = Math.min(205, viewport * 0.32, detailRect.height);
+        const minimumFolderVisible = Math.min(105, viewport * 0.2);
+        const visibleDetail = Math.max(0, Math.min(detailRect.bottom, bottom) - Math.max(detailRect.top, header));
+        const folderVisible = gridRect.bottom > header + minimumFolderVisible && gridRect.top < bottom;
+        const detailVisible = visibleDetail >= usefulDetail - 8;
+
+        // Do nothing when the existing scroll position already works.
+        if (detailVisible && folderVisible) return;
+
+        let delta = 0;
+        if (detailRect.top + usefulDetail > bottom) {
+          delta = detailRect.top + usefulDetail - bottom;
+        } else if (detailRect.top < header + 12) {
+          delta = detailRect.top - (header + 12);
+        }
+        // If the user has scrolled past the folder controls, move back up.
+        if (gridRect.bottom < header + minimumFolderVisible) {
+          delta = Math.min(delta, gridRect.bottom - (header + minimumFolderVisible));
+        }
+        // Never scroll the folder controls completely off the top.
+        if (delta > 0) {
+          delta = Math.min(delta, Math.max(0, gridRect.bottom - (header + minimumFolderVisible)));
+        }
+        if (Math.abs(delta) < 8) return;
+        window.scrollBy({
+          top: delta,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
       });
     });
   };
@@ -42,7 +83,7 @@ export default function AipackPlans() {
     <div className="av-wrap" data-reveal>
       <h2>AIPACKS</h2>
       <p>Integramos branding, marketing creativo y producción audiovisual en un solo plan para tu negocio.</p>
-      <div className="av-pack-grid" role="group" aria-label="Elige un paquete para ver qué incluye">
+      <div ref={gridRef} className="av-pack-grid" role="group" aria-label="Elige un paquete para ver qué incluye">
         {plans.map((item, i) => (
           <button key={item.name} type="button" aria-expanded={index === i} aria-controls="av-includes"
             onClick={() => revealPlan(index === i ? null : i)} data-pack={item.name}>
