@@ -124,6 +124,11 @@ function ClientRecord({lead,draft,edit,back,update,busy,setWriting,failed,notice
   const [noteError,setNoteError]=useState(false);
   const seq=useRef(0);
   const pending=useRef(false);
+  const card=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const view=card.current?.parentElement;
+    if(view) view.scrollTop=0;
+  },[tab]);
   const phone=whatsAppHref(lead.phone);
   const id=lead.id;
   const loadNotes=useCallback(async()=>{
@@ -171,7 +176,7 @@ function ClientRecord({lead,draft,edit,back,update,busy,setWriting,failed,notice
     }
   }
 
-  return <article className="aq-card" aria-labelledby="aq-business">
+  return <article ref={card} className="aq-card" aria-labelledby="aq-business">
     <div className="aq-back"><button type="button" onClick={back} disabled={busy}><Icon name="back"/>Solicitudes</button></div>
     <header className="aq-profile">
       <div className="aq-identity">
@@ -233,6 +238,7 @@ export default function PanelClient() {
   const [signedOut,setSignedOut]=useState(false);
   const [leads,setLeads]=useState<Lead[]>([]);
   const [opened,setOpened]=useState<string|null>(null);
+  const [pinned,setPinned]=useState<string|null>(null);
   const [compact,setCompact]=useState(false);
   const [drafts,setDrafts]=useState<Record<string,string>>({});
   const [filter,setFilter]=useState("todos");
@@ -254,7 +260,7 @@ export default function PanelClient() {
   const counts:Record<string,number>={todos:matching.length};
   for(const row of matching) counts[row.status]=(counts[row.status] || 0)+1;
   const visible=matching.filter(row=>filter==="todos" || row.status===filter);
-  const selected=visible.find(row=>row.id===opened) ?? (!compact ? visible[0] : undefined);
+  const selected=visible.find(row=>row.id===opened) ?? (!compact ? (visible.find(row=>row.id===pinned) ?? visible[0]) : undefined);
   const selectedId=selected?.id;
 
   useEffect(()=>{
@@ -264,6 +270,11 @@ export default function PanelClient() {
     mq.addEventListener("change",change);
     return ()=>mq.removeEventListener("change",change);
   },[]);
+
+  // Keep the same business in view when a new request comes in.
+  useEffect(()=>{
+    if (!compact) setPinned(selectedId ?? null);
+  },[selectedId,compact,search,filter]);
 
   useEffect(()=>{
     if (pane.current) pane.current.scrollTop=0;
@@ -279,7 +290,7 @@ export default function PanelClient() {
   const clearPanel=useCallback(()=>{
     closed.current=true;
     setAllowed(false);setPanelMessage("");
-    setLeads([]);setOpened(null);setDrafts({});setSearch("");
+    setLeads([]);setOpened(null);setPinned(null);setDrafts({});setSearch("");
   },[]);
 
   const failed=useCallback((error:unknown,message:string)=>{
@@ -418,11 +429,11 @@ export default function PanelClient() {
           <div className="aq-search">
             <Icon name="search" size={19}/>
             <input type="search" placeholder="Buscar negocio, contacto o lugar" aria-label="Buscar solicitudes"
-              value={search} onChange={e=>{setSearch(e.target.value);setOpened(null);}}/>
-            {search && <button aria-label="Limpiar búsqueda" type="button" onClick={()=>{setSearch("");setOpened(null);}}><Icon name="x"/></button>}
+              value={search} onChange={e=>{setSearch(e.target.value);setOpened(null);setPinned(null);}}/>
+            {search && <button aria-label="Limpiar búsqueda" type="button" onClick={()=>{setSearch("");setOpened(null);setPinned(null);}}><Icon name="x"/></button>}
           </div>
           <div className="aq-filters">
-            <StatusPicker counts={counts} value={filter} disabled={saving} onPick={value=>{setFilter(value);setOpened(null);}}/>
+            <StatusPicker counts={counts} value={filter} disabled={saving} onPick={value=>{setFilter(value);setOpened(null);setPinned(null);}}/>
             <button type="button" className="aq-refresh" aria-label="Actualizar lista" title="Actualizar lista" disabled={syncing||saving} aria-busy={syncing} onClick={()=>refresh(true)}><Icon name="refresh"/></button>
           </div>
         </header>
