@@ -93,7 +93,7 @@ export default function Home() {
 
       <section className="av-signoff">
         <div className="av-wrap">
-          <p>Para marcas que quieren <FlipFadeWord words={["crecer.", "conectar.", "evolucionar."]} /></p>
+          <p>Para marcas que quieren <FlipFadeWord words={["crecer", "conectar", "evolucionar"]} /></p>
           <h2>La siguiente versión de tu marca puede empezar hoy.</h2>
         </div>
       </section>
