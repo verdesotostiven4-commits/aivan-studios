@@ -1,9 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { panelReturnUrl } from "@/lib/supabase-target";
-import { getBrowserSupabase } from "@/lib/supabase-browser";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { labels, offline, readDetails } from "@/lib/first-contact";
 import Wordmark from "./Wordmark";
 
@@ -70,12 +67,22 @@ function ClientAnswers({ lead }: { lead: Lead }) {
   );
 }
 
+type Payload = { op: "open" | "close" | "list" | "status" | "notes" | "add"; access?: string; id?: string; status?: string; note?: string };
+type Result = { ok: boolean; leads?: Lead[]; notes?: Note[]; note?: Note; lead?: Partial<Lead> };
+class NoAccess extends Error {}
+
+async function request(input: Payload): Promise<Result> {
+  const res = await fetch("/api/panel", {
+    method: "POST", cache:"no-store", credentials:"same-origin", referrerPolicy:"same-origin",
+    headers: {"Content-Type":"application/json","X-Aivan-Panel":"1"},
+    body:JSON.stringify(input), signal:AbortSignal.timeout(16000),
+  });
+  if (res.status === 401 || res.status === 403) throw new NoAccess();
+  if (!res.ok) throw new Error("No se completó la operación.");
+  return res.json();
+}
+
 export default function PanelClient() {
-  const supabase = useMemo(() => getBrowserSupabase(), []);
-  const [session, setSession] = useState<Session | null>(null);
-  const [email, setEmail] = useState("");
-  const [authMessage, setAuthMessage] = useState("");
-  const [authLoading, setAuthLoading] = useState(false);
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -83,110 +90,125 @@ export default function PanelClient() {
   const [noteDraft, setNoteDraft] = useState("");
   const [filter, setFilter] = useState("todos");
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
   const [panelMessage, setPanelMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | "unsupported">("unsupported");
-
+  const started = useRef(false);
+  const closed = useRef(false);
+  const pending = useRef(false);
+  const newest = useRef<string | null | undefined>(undefined);
+  const notesSequence = useRef(0);
   const selected = leads.find((lead) => lead.id === selectedId) || null;
   const selectedWhatsAppHref = whatsAppHref(selected?.phone ?? null);
 
-  const loadLeads = useCallback(async () => {
-    if (!supabase || !session?.user.email) return;
-    const { data: adminRow } = await supabase.from("admin_users").select("email").eq("email", session.user.email.toLowerCase()).maybeSingle();
-    if (!adminRow) { setAllowed(false); setLeads([]); setPanelMessage(""); setLoading(false); return; }
-    const { data, error } = await supabase.from("leads").select("*").order("created_at", { ascending: false }).limit(200);
-    if (error) { setPanelMessage("No pudimos cargar los leads. Intenta recargar el panel."); setLoading(false); return; }
-    setAllowed(true);
-    setPanelMessage("");
-    setLeads((data || []) as Lead[]);
-    setSelectedId((current) => current || data?.[0]?.id || null);
-    setLoading(false);
-  }, [supabase, session?.user.email]);
-
-  const loadNotes = useCallback(async (leadId: string | null) => {
-    if (!supabase || !leadId) { setNotes([]); return; }
-    const { data } = await supabase.from("lead_notes").select("*").eq("lead_id", leadId).order("created_at", { ascending: false });
-    setNotes((data || []) as Note[]);
-  }, [supabase]);
-
-  useEffect(() => {
-    if (!supabase) { setLoading(false); return; }
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
-    return () => listener.subscription.unsubscribe();
-  }, [supabase]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      setNotificationPermission("unsupported");
-      return;
-    }
-    setNotificationPermission(Notification.permission);
+  const clearPanel = useCallback(() => {
+    closed.current = true;
+    notesSequence.current++;
+    setAllowed(false); setLoading(false); setPanelMessage("");
+    setLeads([]); setSelectedId(null); setNoteDraft(""); setNotes([]); setSearch("");
   }, []);
 
-  useEffect(() => {
-    if (!session) { setAllowed(null); setLeads([]); setSelectedId(null); setNotes([]); setNoteDraft(''); setLoading(false); return; }
-    setLoading(true);
-    loadLeads();
-  }, [session, loadLeads]);
+  const failed = useCallback((error: unknown, message: string) => {
+    if (closed.current) return;
+    if (error instanceof NoAccess) clearPanel();
+    else setPanelMessage(message);
+  }, [clearPanel]);
 
-  useEffect(() => { loadNotes(selectedId); }, [selectedId, loadNotes]);
-
-  useEffect(() => {
-    if (!supabase || !session || allowed !== true) return;
-    const channel = supabase.channel("aivan-leads")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "leads" }, (payload) => {
-        const lead = payload.new as Lead;
-        if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
-          new Notification(`Nueva solicitud · ${lead.business_name || "AIVAN"}`, {
-            body: `${lead.contact_name || "Nuevo contacto"} · ${serviceLabels[lead.service] || "Servicio por definir"}`,
-            tag: `aivan-lead-${lead.id}`,
-          });
+  const refresh = useCallback(async () => {
+    if (closed.current || pending.current) return;
+    pending.current = true;
+    try {
+      const result = await request({op:"list"});
+      if (closed.current) return;
+      if (!result.leads) throw new Error();
+      const rows = result.leads;
+      const first = rows[0];
+      if (newest.current === undefined) {
+        setSelectedId(first?.id ?? null);
+      } else if (first && newest.current !== first.id) {
+        setPanelMessage(`Nueva solicitud de ${first.business_name}.`);
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { new Notification("Nueva solicitud en AIVAN", {tag:"aivan-"+first.id}); } catch { /* El aviso dentro del panel sigue visible. */ }
         }
-        setPanelMessage(`Nueva solicitud de ${lead.business_name || "sin nombre"}.`);
-        loadLeads();
-      })
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "leads" }, () => loadLeads())
-      .on("postgres_changes", { event: "*", schema: "public", table: "lead_notes" }, () => loadNotes(selectedId))
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [supabase, session, allowed, loadLeads, loadNotes, selectedId]);
+      }
+      newest.current = first?.id ?? null;
+      setLeads(rows); setAllowed(true);
+    } catch (e) { failed(e,"No se pudo actualizar el panel. Comprueba la conexión."); }
+    finally { pending.current = false; setLoading(false); }
+  }, [failed]);
 
-  async function requestMagicLink(event: FormEvent) {
-    event.preventDefault();
-    if (!supabase || !email.trim()) return;
-    setAuthLoading(true); setAuthMessage("");
-    // Allow the exact preview URL in Auth on the test project only.
-    const redirectTo = panelReturnUrl(window.location.origin);
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { emailRedirectTo: redirectTo, shouldCreateUser: true } });
-    setAuthLoading(false);
-    setAuthMessage(error ? error.message : "Te enviamos un enlace de acceso. Revisa tu correo.");
-  }
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    if ("Notification" in window) setNotificationPermission(Notification.permission);
+    const hash = window.location.hash.slice(1);
+    if (!hash) { void refresh(); return; }
+    const access = new URLSearchParams(hash).get("acceso");
+    window.history.replaceState(window.history.state,"",window.location.pathname);
+    if (!access || !/^[a-f0-9]{64}$/.test(access)) { clearPanel(); return; }
+    void request({op:"open",access}).then(refresh).catch(e => {
+      setLoading(false);
+      failed(e, "No se pudo abrir el panel. Vuelve a usar el enlace privado.");
+    });
+  }, [clearPanel, failed, refresh]);
+
+  const loadNotes = useCallback(async (id:string) => {
+    const seq = ++notesSequence.current;
+    try {
+      const result = await request({op:"notes",id});
+      if (seq === notesSequence.current && !closed.current) setNotes(result.notes ?? []);
+    } catch (e) { failed(e,"No se pudieron actualizar las notas."); }
+  },[failed]);
+
+  useEffect(() => {
+    if (!allowed) return;
+    setNotes([]);
+    if (selectedId) void loadNotes(selectedId);
+    const check = () => {
+      if (closed.current || document.visibilityState === "hidden") return;
+      void refresh();
+      if (selectedId) void loadNotes(selectedId);
+    };
+    const timer = window.setInterval(check,30000);
+    document.addEventListener("visibilitychange",check);
+    return () => {
+      notesSequence.current++;
+      clearInterval(timer); document.removeEventListener("visibilitychange",check);
+    };
+  }, [allowed, selectedId, refresh, loadNotes]);
 
   async function updateStatus(status: string) {
-    if (!supabase || !selected) return;
-    const patch: Record<string, string | null> = { status };
-    if (status === "contactado" && !selected.last_contacted_at) patch.last_contacted_at = new Date().toISOString();
-    setPanelMessage("");
-    const { error } = await supabase.from("leads").update(patch).eq("id", selected.id);
-    if (error) { setPanelMessage("No pudimos actualizar el estado. Intenta nuevamente."); return; }
-    setLeads((current) => current.map((lead) => lead.id === selected.id ? { ...lead, ...patch } as Lead : lead));
-    setPanelMessage(`Estado actualizado: ${statusLabels[status]}.`);
+    if (!selected || saving) return;
+    setSaving(true); setPanelMessage("");
+    try {
+      const {lead} = await request({op:"status",id:selected.id,status});
+      if (!lead || closed.current) return;
+      setLeads(current => current.map(row => row.id === selected.id ? {...row, ...lead} : row));
+      setPanelMessage(`Estado actualizado a ${statusLabels[status]}.`);
+    } catch (e) { failed(e,"No pudimos actualizar el estado."); }
+    finally { setSaving(false); }
   }
 
   async function addNote(event: FormEvent) {
     event.preventDefault();
-    if (!supabase || !selected || !noteDraft.trim()) return;
-    setPanelMessage("");
-    const { error } = await supabase.from("lead_notes").insert({
-      lead_id: selected.id,
-      body: noteDraft.trim(),
-      author_email: session?.user.email?.toLowerCase() || null,
-    });
-    if (error) { setPanelMessage("No pudimos guardar la nota. Intenta nuevamente."); return; }
-    setNoteDraft("");
-    setPanelMessage("Nota guardada.");
-    loadNotes(selected.id);
+    if (!selected || !noteDraft.trim() || saving) return;
+    setSaving(true); setPanelMessage("");
+    const seq = ++notesSequence.current;
+    try {
+      const {note} = await request({op:"add", id:selected.id, note:noteDraft.trim()});
+      if (!note || closed.current) return;
+      if (notesSequence.current === seq) {
+        setNotes(current => [note,...current]); setNoteDraft("");
+      }
+      setPanelMessage("Nota guardada.");
+    } catch (e) { failed(e,"No pudimos guardar la nota. Intenta nuevamente."); }
+    finally { setSaving(false); }
+  }
+
+  async function signOut() {
+    try { await request({op:"close"}); clearPanel(); }
+    catch (e) { failed(e,"No se pudo cerrar la sesión. Vuelve a intentarlo."); }
   }
 
   async function requestNotifications() {
@@ -202,7 +224,7 @@ export default function PanelClient() {
       : "Los avisos no fueron habilitados. El panel seguirá actualizándose en tiempo real.");
   }
 
-  async function signOut() { if (supabase) await supabase.auth.signOut(); }
+
 
   const filtered = leads.filter((lead) => {
     const statusOk = filter === "todos" || lead.status === filter;
@@ -212,24 +234,14 @@ export default function PanelClient() {
   });
 
 
-  if (!supabase) return <div className="panel-center"><div className="panel-login"><Wordmark /><h1>Falta configurar Supabase.</h1><p>Añade las variables públicas del proyecto para activar el panel.</p></div></div>;
-
-  if (!session) return (
-    <div className="panel-center">
-      <form className="panel-login" onSubmit={requestMagicLink}>
-        <Wordmark /><p className="micro-label">PANEL INTERNO</p><h1>Acceso al equipo AIVAN.</h1>
-        <p>Usa tu correo autorizado. Recibirás un enlace de acceso sin contraseña.</p>
-        <label><span>Correo</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="equipo@aivanstudios.com" required /></label>
-        <button className="button button-dark" disabled={authLoading}>{authLoading ? "Enviando…" : "Enviar enlace de acceso →"}</button>
-        {authMessage && <p className="auth-message" role="status" aria-live="polite">{authMessage}</p>}<a href="/">← Volver al sitio</a>
-      </form>
-    </div>
-  );
-
-  if (allowed === null) return <div className="panel-center" role="status">{panelMessage || "Verificando el acceso…"}</div>;
-
-  if (allowed === false) return (
-    <div className="panel-center"><div className="panel-login"><Wordmark /><p className="micro-label">SIN ACCESO</p><h1>Este correo no está autorizado.</h1><p>{session.user.email}</p><p>Pide al administrador de AIVAN que agregue este correo al panel.</p><button className="button button-dark" onClick={signOut}>Cerrar sesión</button></div></div>
+  if (allowed === null && loading) return <div className="panel-center" role="status">Abriendo el panel…</div>;
+  if (!allowed) return (
+    <div className="panel-center"><div className="panel-login">
+      <Wordmark /><p className="micro-label">PANEL INTERNO</p>
+      <h1>Acceso privado</h1>
+      <p role="status">{panelMessage || "Abre el enlace privado del equipo para consultar las solicitudes."}</p>
+      <a href="/">← Volver al sitio</a>
+    </div></div>
   );
 
   return (
@@ -237,7 +249,7 @@ export default function PanelClient() {
       <aside className="crm-sidebar">
         <a href="/"><Wordmark /></a>
         <nav aria-label="Panel AIVAN"><button className="active" aria-current="page">◉ <span>Solicitudes</span></button></nav>
-        <div className="crm-user"><span>{session.user.email?.slice(0,1).toUpperCase()}</span><div><strong>Equipo AIVAN</strong><small>{session.user.email}</small></div><button onClick={signOut} title="Cerrar sesión">↗</button></div>
+        <div className="crm-user"><span>A</span><div><strong>Equipo AIVAN</strong><small>Sesión privada</small></div><button onClick={signOut} aria-label="Cerrar sesión" title="Cerrar sesión">↗</button></div>
       </aside>
 
       <main className="crm-main" id="main-content">
@@ -245,7 +257,7 @@ export default function PanelClient() {
         <section className={`crm-workspace${selected ? " has-selection" : ""}`}>
           <div className="crm-list-pane">
             <div className="crm-filters"><input aria-label="Buscar solicitudes" placeholder="Buscar negocio, persona, teléfono o lugar…" value={search} onChange={(e) => setSearch(e.target.value)} /><select aria-label="Filtrar por estado" value={filter} onChange={(e) => setFilter(e.target.value)}><option value="todos">Todos los estados</option>{statuses.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}</select></div>
-            <div className="crm-list-head"><span>{filtered.length} solicitudes</span><small>Actualización en tiempo real</small></div>
+            <div className="crm-list-head"><span>{filtered.length} solicitudes</span><small>Actualización cada 30 s</small></div>
             <div className="lead-list">
               {loading && <div className="crm-empty">Cargando…</div>}
               {!loading && filtered.length === 0 && <div className="crm-empty"><strong>No hay solicitudes aquí.</strong><span>Los nuevos mensajes aparecerán automáticamente.</span></div>}
@@ -256,10 +268,10 @@ export default function PanelClient() {
           <aside className="lead-detail" aria-label="Detalle de la solicitud">
             {!selected ? <div className="crm-empty"><strong>Selecciona una solicitud.</strong><span>Aquí verás todas las respuestas.</span></div> : <>
               <button type="button" className="detail-back" onClick={() => setSelectedId(null)}>← Volver a la lista</button><div className="detail-head"><div className="lead-avatar large">{selected.business_name.slice(0,2).toUpperCase()}</div><div><p className="micro-label">{serviceLabels[selected.service]}</p><h2>{selected.business_name}</h2><span>{selected.contact_name}</span></div></div>
-              <div className="detail-status"><span>Estado</span><select value={selected.status} onChange={(e) => updateStatus(e.target.value)}>{statuses.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}</select></div>
+              <div className="detail-status"><span>Estado</span><select aria-label="Estado de la solicitud" disabled={saving} value={selected.status} onChange={(e) => updateStatus(e.target.value)}>{statuses.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}</select></div>
               <div className="detail-actions">{selectedWhatsAppHref ? <a className="action-primary" href={selectedWhatsAppHref} target="_blank" rel="noopener noreferrer">Responder por WhatsApp ↗</a> : selected.phone ? <span className="contact-phone-warning">Revisa el número de WhatsApp: debe incluir un código de país válido.</span> : null}{selected.email && <a href={`mailto:${selected.email}`}>Enviar correo</a>}{selected.website && !readDetails(selected.challenge,selected.goal) && <a href={externalHref(selected.website)} target="_blank" rel="noreferrer">Abrir web / red ↗</a>}</div>
               <ClientAnswers lead={selected} />
-              <div className="detail-section notes-section"><h3>Notas internas</h3><form onSubmit={addNote}><textarea value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} placeholder="Añade contexto para el equipo…" rows={3} maxLength={1200} /><button className="button button-dark" disabled={!noteDraft.trim()}>Guardar nota</button></form>{notes.filter(note => note.lead_id === selected.id).map((note) => <article key={note.id}><p>{note.body}</p><small>{note.author_email || "AIVAN"} · {formatDate(note.created_at)}</small></article>)}</div>
+              <div className="detail-section notes-section"><h3>Notas internas</h3><form onSubmit={addNote}><textarea disabled={saving} value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} placeholder="Añade contexto para el equipo…" rows={3} maxLength={1200} /><button className="button button-dark" disabled={saving || !noteDraft.trim()}>Guardar nota</button></form>{notes.filter(note => note.lead_id === selected.id).map((note) => <article key={note.id}><p>{note.body}</p><small>{note.author_email || "AIVAN"} · {formatDate(note.created_at)}</small></article>)}</div>
             </>}
           </aside>
         </section>

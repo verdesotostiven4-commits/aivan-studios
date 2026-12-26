@@ -13,17 +13,13 @@ function projectUrl(value?: string) {
 }
 
 export function getSupabaseTarget() {
-  const live = projectUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const live = projectUrl(isPreview() ? process.env.NEXT_PUBLIC_SUPABASE_URL : process.env.AIVAN_SUPABASE_URL);
   if (isPreview()) {
     const url = projectUrl(process.env.NEXT_PUBLIC_SUPABASE_PREVIEW_URL);
     const key = process.env.NEXT_PUBLIC_SUPABASE_PREVIEW_PUBLISHABLE_KEY?.trim();
     if (!url || !key || url === original || url === live) return null;
     return {url, key};
   }
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  const key = process.env.AIVAN_SUPABASE_PUBLISHABLE_KEY?.trim();
   return live && key ? {url: live, key} : null;
-}
-
-export function panelReturnUrl(origin: string) {
-  return isPreview() ? new URL("/panel", origin).href : "https://aivan-studios.vercel.app/panel";
 }

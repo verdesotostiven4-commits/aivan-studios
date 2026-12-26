@@ -46,13 +46,14 @@ export async function POST(request: NextRequest) {
     }
 
     const target = getSupabaseTarget();
-    if (!target || (process.env.VERCEL_ENV === "preview" && !isPreview())) {
+    const jwt = process.env.SUPABASE_BRIEF_ANON_KEY;
+    if (!jwt || !target || (process.env.VERCEL_ENV === "preview" && !isPreview())) {
       return reply("El formulario aún no está conectado en esta versión. No se enviaron datos.", 503);
     }
     const upstream = await fetch(`${target.url}/functions/v1/submit-brief`, {
       redirect: "error",
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      headers: { "Content-Type": "application/json", "Accept": "application/json", Authorization: `Bearer ${jwt}`, apikey: target.key },
       body,
       cache: "no-store",
       signal: AbortSignal.timeout(14_000),

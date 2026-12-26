@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
 const defaultOrigins = new Set(["https://aivan-studios.vercel.app", "http://localhost:3000"]);
 
@@ -123,7 +123,7 @@ Deno.serve(async (req: Request) => {
     if (error) throw error;
     return json(req, { ok:true, id:inserted.id }, 201);
   } catch (error) {
-    console.error("submit-brief error", error);
+    console.error("submit-brief error");
     return json(req, { ok:false, message:"No pudimos recibir tu información en este momento. Intenta nuevamente." }, 500);
   }
 });

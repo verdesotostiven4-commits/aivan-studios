@@ -11,25 +11,16 @@ Sitio web y panel interno de leads para AIVAN STUDIOS.
 - Sin isotipo/pinzón hasta que AIVAN confirme que puede usarse.
 - Animaciones de entrada, microinteracciones y soporte `prefers-reduced-motion`.
 - Brief de 4 pasos que se envía sin sacar al visitante de la web.
-- Supabase conectado al proyecto `nfwteklhqnkzlqnnhtem`.
-- Edge Function `submit-brief` desplegada con validación, honeypot y bloqueo de duplicados rápidos.
-- Base de datos con RLS; los leads no son públicos.
-- `/panel` con acceso por Magic Link, filtros, estados, detalle del brief, notas internas y actualización en tiempo real.
-
-## Supabase
-
-Tablas:
-- `admin_users`
-- `leads`
-- `lead_notes`
-
-Para autorizar a alguien en el panel, agrega su correo en `public.admin_users`.
+- Recepción por la función submit-brief y panel privado mediante panel-equipo.
+- Formularios, estados y notas del equipo guardados con acceso restringido.
+- [Configuración y revocación de enlaces](supabase/setup/README.md).
 
 ## Variables de entorno
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=https://nfwteklhqnkzlqnnhtem.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+AIVAN_SUPABASE_URL=https://<proyecto>.supabase.co
+SUPABASE_BRIEF_ANON_KEY=...
+AIVAN_SUPABASE_PUBLISHABLE_KEY=...
 NEXT_PUBLIC_WHATSAPP_NUMBER=593...
 NEXT_PUBLIC_SITE_URL=https://tu-dominio.com
 ```
@@ -49,8 +40,6 @@ npm run build
 - Axel y Emma en archivos originales.
 - Showreel o pieza audiovisual principal.
 - Casos de estudio aprobados.
-- Número oficial de WhatsApp.
-- Correos que tendrán acceso al panel.
 - Dominio final.
 
 ## Animación archivada: pinzón, huevo y cascarón (FinchSignature)
@@ -199,7 +188,7 @@ El selector nativo de "Área que crees necesitar" ha sido reemplazado por
 listbox, teclado, estado seleccionado, cierre exterior) y los tonos oficiales
 de AIBRAND, AIMARK, AIPROD y AIPACKS en `app/aivan-brief-picker.css`.
 
-El formulario envía la solicitud a `POST /api/brief`. La ruta de servidor y el panel seleccionan el mismo proyecto mediante `lib/supabase-target.ts`. Producción conserva las dos variables públicas documentadas arriba. Para la vista previa hay [instrucciones separadas](supabase/setup/README.md). La función `submit-brief` valida el envío y guarda las respuestas con sus credenciales internas. El proxy limita los cuerpos a 25 KB,
+El formulario envía la solicitud a `POST /api/brief`. La ruta de servidor y el panel seleccionan el mismo proyecto mediante `lib/supabase-target.ts`. Producción utiliza las tres variables de servidor documentadas arriba. Para la vista previa hay [instrucciones separadas](supabase/setup/README.md). La función `submit-brief` valida el envío y guarda las respuestas con sus credenciales internas. El proxy limita los cuerpos a 25 KB,
 comprueba el Origin, agota en 14 segundos y no revela el error interno de
 Supabase. Con un error real de red muestra un mensaje honesto en vez del
 anterior texto engañoso de "conexión no configurada".

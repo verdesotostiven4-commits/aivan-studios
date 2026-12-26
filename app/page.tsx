@@ -26,6 +26,7 @@ const processSteps = [
 
 export default function Home() {
   const whatsapp = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "593990601620").replace(/\D/g, "");
+  const phone = whatsapp.replace(/^(593)([0-9]{2})([0-9]{3})([0-9]{4})$/, "$1 $2 $3 $4");
   const contactEmail = "aivanstudiosgps@gmail.com";
   const whatsappHref = `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hola AIVAN, vi su web y quiero conversar sobre mi negocio.")}`;
   const emailHref = `mailto:${contactEmail}?subject=${encodeURIComponent("Consulta desde la web de AIVAN STUDIOS")}`;
@@ -88,7 +89,7 @@ export default function Home() {
 
       <PortfolioShowcase />
 
-      <ContactSection whatsappHref={whatsappHref} emailHref={emailHref} email={contactEmail} phone="+593 99 060 1620" />
+      <ContactSection whatsappHref={whatsappHref} emailHref={emailHref} email={contactEmail} phone={`+${phone}`} />
 
       <section className="av-signoff">
         <div className="av-wrap">
@@ -99,6 +100,10 @@ export default function Home() {
 
       <FooterVideo />
       <footer className="av-legal">
+        <a className="av-call" href={`tel:+${whatsapp}`} aria-label={`Llamar a Alexander al +${phone}`}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 16.9v2.3a2 2 0 0 1-2.2 2c-8.4-.9-15.1-7.6-16-16A2 2 0 0 1 4.8 3H7a2 2 0 0 1 2 1.7l.6 2.6a2 2 0 0 1-.5 2l-1 1a15 15 0 0 0 5.6 5.6l1-1a2 2 0 0 1 2-.5l2.6.6a2 2 0 0 1 1.7 1.9Z" /></svg>
+          <span>Alexander</span><strong>+{phone}</strong>
+        </a>
         <p>© {new Date().getFullYear()} AIVAN STUDIOS · Galápagos, Ecuador.</p>
         <nav aria-label="Enlaces del pie">
           <a href="#servicios">Servicios</a><a href="#proceso">Cómo trabajamos</a>
