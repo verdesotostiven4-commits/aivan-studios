@@ -153,3 +153,39 @@
  .av-credits .av-credit-icon{width:64px!important;height:64px!important}
  .av-credits .av-credit-item>span{min-height:2.5em!important}
 }
+
+/* Signature typography for the rotating footer words only.
+   Match the cinematic hero's handwritten type and multicolor spectrum. */
+#main-content .av-signoff .flip-fade-word{
+  display:inline-grid;
+  width:var(--flipfade-width);
+  vertical-align:baseline;
+  text-align:left;
+  font-family:var(--av-script),cursive;
+  font-weight:400;
+  font-size:clamp(1.18em,2.5vw,1.48em);
+  line-height:.9;
+  letter-spacing:-.035em;
+  padding-block:.13em;
+  overflow:visible;
+}
+#main-content .av-signoff .flip-fade-word>span{
+  display:block;
+  grid-area:1/1;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  background:linear-gradient(90deg,#ff9418 0%,#ff5b3e 22%,#ed2b78 43%,#b43edd 63%,#7957e8 79%,#4d91ff 100%)!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  animation:aivanFlipFade .58s cubic-bezier(.2,.72,.2,1) both;
+}
+@media(max-width:600px){
+ #main-content .av-signoff .flip-fade-word{
+   font-size:1.22em;
+   letter-spacing:-.04em;
+   padding-block:.15em;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #main-content .av-signoff .flip-fade-word>span{animation:none!important}
+}
