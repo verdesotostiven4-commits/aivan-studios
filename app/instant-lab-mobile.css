@@ -215,3 +215,49 @@
   width:auto!important;
   white-space:nowrap!important;
 }
+
+/* Definitive layout: the text and live word share ONE centered flex row.
+   This removes any leftover grid/ch-based reserved width from the rotator. */
+.av-signoff .av-wrap > p.av-signoff-rotating-line{
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:center!important;
+  align-items:baseline!important;
+  flex-wrap:nowrap!important;
+  gap:.28em!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0 auto 12px!important;
+  padding:0!important;
+  text-align:center!important;
+}
+.av-signoff .av-signoff-prefix{
+  flex:0 0 auto!important;
+  display:inline-block!important;
+  white-space:nowrap!important;
+  color:#dadadd!important;
+  -webkit-text-fill-color:#dadadd!important;
+}
+.av-signoff .av-wrap > p.av-signoff-rotating-line > .av-signature-rotator{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:baseline!important;
+  justify-content:center!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+}
+.av-signoff .av-signature-rotator > span{
+  flex:0 0 auto!important;
+  width:max-content!important;
+  max-width:none!important;
+  display:inline-block!important;
+  white-space:nowrap!important;
+}
+@media(max-width:410px){
+ .av-signoff .av-wrap > p.av-signoff-rotating-line{font-size:clamp(12px,3.45vw,15px)!important;gap:.2em!important}
+ .av-signoff .av-wrap > p.av-signoff-rotating-line > .av-signature-rotator{font-size:1.18em!important}
+}
