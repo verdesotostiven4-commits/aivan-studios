@@ -1,11 +1,7 @@
 import { parseAnswers, toLead, version } from "@/lib/first-contact";
 import { NextRequest, NextResponse } from "next/server";
+import { getSupabaseTarget, isPreview } from "@/lib/supabase-target";
 
-// The project's public Supabase endpoint is not a secret. Its Edge Function
-// securely validates/sanitizes and stores the brief using server-side keys.
-// This server route makes submission independent of browser-exposed env vars.
-const DEFAULT_SUPABASE_URL = "https://nfwteklhqnkzlqnnhtem.supabase.co";
-const ENDPOINT = `${(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/$/, "")}/functions/v1/submit-brief`;
 const LIMIT_BYTES = 25_000;
 
 export const runtime = "nodejs";
@@ -49,7 +45,12 @@ export async function POST(request: NextRequest) {
       body = JSON.stringify({ ...lead, utm: fields.utm });
     }
 
-    const upstream = await fetch(ENDPOINT, {
+    const target = getSupabaseTarget();
+    if (!target || (process.env.VERCEL_ENV === "preview" && !isPreview())) {
+      return reply("El formulario aún no está conectado en esta versión. No se enviaron datos.", 503);
+    }
+    const upstream = await fetch(`${target.url}/functions/v1/submit-brief`, {
+      redirect: "error",
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body,

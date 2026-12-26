@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { panelReturnUrl } from "@/lib/supabase-target";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
 import { labels, offline, readDetails } from "@/lib/first-contact";
 import Wordmark from "./Wordmark";
@@ -155,9 +156,8 @@ export default function PanelClient() {
     event.preventDefault();
     if (!supabase || !email.trim()) return;
     setAuthLoading(true); setAuthMessage("");
-    // Always return to the canonical production panel, even from preview or alternate domains.
-    // Supabase Auth must also allow this exact URL in its Redirect URLs settings.
-    const redirectTo = "https://aivan-studios.vercel.app/panel";
+    // Allow the exact preview URL in Auth on the test project only.
+    const redirectTo = panelReturnUrl(window.location.origin);
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { emailRedirectTo: redirectTo, shouldCreateUser: true } });
     setAuthLoading(false);
     setAuthMessage(error ? error.message : "Te enviamos un enlace de acceso. Revisa tu correo.");

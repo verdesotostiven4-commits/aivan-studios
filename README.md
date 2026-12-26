@@ -199,15 +199,7 @@ El selector nativo de "Área que crees necesitar" ha sido reemplazado por
 listbox, teclado, estado seleccionado, cierre exterior) y los tonos oficiales
 de AIBRAND, AIMARK, AIPROD y AIPACKS en `app/aivan-brief-picker.css`.
 
-El Brief ahora publica su envío hacia el endpoint interno `POST /api/brief`
-(`app/api/brief/route.ts`): el servidor reenvía los mismos campos a la Edge
-Function `submit-brief` del proyecto Supabase de AIVAN
-(`nfwteklhqnkzlqnnhtem`). Se elimina el requisito de configurar
-`NEXT_PUBLIC_SUPABASE_URL` en el navegador para enviar solicitudes. La
-dirección pública fija de Supabase sirve de respaldo en el servidor a
-`SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL`. **No se añaden claves secretas
-al código**, ya que la función remota valida/filtra el formulario y guarda
-los leads con su autorización interna. El proxy limita los cuerpos a 25 KB,
+El formulario envía la solicitud a `POST /api/brief`. La ruta de servidor y el panel seleccionan el mismo proyecto mediante `lib/supabase-target.ts`. Producción conserva las dos variables públicas documentadas arriba. Para la vista previa hay [instrucciones separadas](supabase/setup/README.md). La función `submit-brief` valida el envío y guarda las respuestas con sus credenciales internas. El proxy limita los cuerpos a 25 KB,
 comprueba el Origin, agota en 14 segundos y no revela el error interno de
 Supabase. Con un error real de red muestra un mensaje honesto en vez del
 anterior texto engañoso de "conexión no configurada".

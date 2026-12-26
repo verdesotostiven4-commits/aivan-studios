@@ -43,6 +43,9 @@ El recorrido sigue `components/BriefForm.tsx` → `app/api/brief/route.ts` → f
 
 ## Última revisión
 
+- 25 de diciembre de 2026 · La rama `aivan/prueba-supabase` prepara el cambio de base. Producción sigue en `b04fb71`. Falta crear la cuenta nueva y conectarla. No se han instalado tablas ni cambiado variables de Vercel.
+- La prueba separa el destino del formulario y del panel respecto de producción. El enlace de acceso vuelve al mismo origen en la vista previa. Las cinco pruebas locales de `node --experimental-strip-types --test tests/*.mjs` pasan. Sin ajustes de vista previa se bloquea el envío. Seguir [el plan de instalación](supabase/setup/README.md) y verificar con una solicitud ficticia en el nuevo proyecto antes de cambiar producción.
+
 - 25 de diciembre de 2026 · Se sustituyó Pacifico por Bumbbled Regular local en la rama de trabajo. Se comprobó que los contornos y anchos de los 20 caracteres usados coinciden con los del TTF original. La paleta, los logos, los videos y las fotos se mantienen en espera de material nuevo. Para verificar la publicación, comparar el commit de la fuente con la producción de Vercel.
 
 - La versión `f7035d0` de `main` llegó a producción. GitHub Actions pasó y se verificó la portada a 320, 390 y 430 px. Los cambios posteriores de documentación y preparación de Supabase no crean una cuenta ni cambian el destino de los datos.
