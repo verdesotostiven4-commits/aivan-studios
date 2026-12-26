@@ -39,10 +39,10 @@ El recorrido sigue `components/BriefForm.tsx` → `app/api/brief/route.ts` → f
 2. Conservar **Bumbbled Regular** solo en «evolucionar.», «Damos dirección» y «entendiendo.» con degradado y en «explorar.» en blanco. El texto actual del método ya no contiene «propósito». Stiven confirmó el permiso de uso web. La copia web de app/fonts contiene los glifos necesarios para estas cuatro expresiones. Regenerarla desde el TTF original si cambia el texto y se necesitan otras letras.
 3. Conservar la paleta del minimanual y el logo vectorial existente. Alexander comentó al cierre de la llamada que un logo se veía estirado y que enviaría dos archivos. No especificó las dos variantes. Solo reemplazarlos si llegan. Los HEX son códigos de color opcionales para precisar los tonos del manual. Revisar descripciones cortas con el equipo.
 4. Recibir los clips finales numerados, con el lugar del reel actual en el orden de reproducción, y las piezas con textos del carrusel. Mantener el material vigente hasta que llegue el nuevo.
-5. Cuando se elija el dominio, configurar DNS, URL canónica y las direcciones de retorno de acceso al panel. No se eligió ni compró dominio en esta entrega.
+5. Cuando se elija el dominio, configurar DNS, URL canónica y el enlace privado de acceso al panel. No se eligió ni compró dominio en esta entrega.
 
 ## Última revisión
 
 - 25 de diciembre de 2026 · Rama `aivan/prueba-supabase`. Tablas de solicitudes, notas, enlaces y sesiones con permisos restringidos. Probados en una transacción el acceso autorizado y el rechazo de lectura externa. Funciones submit-brief y panel-equipo desplegadas. Se conserva WhatsApp bajo el formulario y se añade el botón para llamar a Alexander en el pie.
-- Validar en la vista previa una solicitud completa, acceso, estado, notas, cierre de sesión y revocación antes de promover a producción. Comparar la punta de main y el último despliegue para confirmar el estado en vivo.
+- La prueba del navegador en Vercel confirmó la recepción de las 13 respuestas, el enlace privado, la persistencia de estado y notas y el cierre de sesión. Se corrigió el reingreso al pegar el enlace en la misma pestaña. Verificar la versión publicada al retomar el proyecto.
 - Para repetir las pruebas locales, usar `node --experimental-strip-types --test tests/*.mjs` con Node 22.14 o posterior y `npm run typecheck` y `npm run build` con dependencias instaladas.

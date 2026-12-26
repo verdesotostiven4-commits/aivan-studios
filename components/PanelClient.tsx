@@ -138,13 +138,25 @@ export default function PanelClient() {
     finally { pending.current = false; setLoading(false); }
   }, [failed]);
 
+  // Pasting a team link in the same tab only changes the fragment.
+  // Start a fresh session even if the previous one has been closed.
+  useEffect(() => {
+    const reopen = () => {
+      if (new URLSearchParams(window.location.hash.slice(1)).has("acceso")) {
+        window.location.reload();
+      }
+    };
+    window.addEventListener("hashchange",reopen);
+    return () => window.removeEventListener("hashchange",reopen);
+  }, []);
+
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     if ("Notification" in window) setNotificationPermission(Notification.permission);
     const hash = window.location.hash.slice(1);
-    if (!hash) { void refresh(); return; }
     const access = new URLSearchParams(hash).get("acceso");
+    if (access === null) { void refresh(); return; }
     window.history.replaceState(window.history.state,"",window.location.pathname);
     if (!access || !/^[a-f0-9]{64}$/.test(access)) { clearPanel(); return; }
     void request({op:"open",access}).then(refresh).catch(e => {
@@ -221,7 +233,7 @@ export default function PanelClient() {
     setNotificationPermission(permission);
     setPanelMessage(permission === "granted"
       ? "Avisos activados en este dispositivo mientras el panel esté abierto."
-      : "Los avisos no fueron habilitados. El panel seguirá actualizándose en tiempo real.");
+      : "Los avisos no fueron habilitados. El panel seguirá actualizándose cada 30 segundos mientras esté visible.");
   }
 
 
@@ -257,7 +269,7 @@ export default function PanelClient() {
         <section className={`crm-workspace${selected ? " has-selection" : ""}`}>
           <div className="crm-list-pane">
             <div className="crm-filters"><input aria-label="Buscar solicitudes" placeholder="Buscar negocio, persona, teléfono o lugar…" value={search} onChange={(e) => setSearch(e.target.value)} /><select aria-label="Filtrar por estado" value={filter} onChange={(e) => setFilter(e.target.value)}><option value="todos">Todos los estados</option>{statuses.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}</select></div>
-            <div className="crm-list-head"><span>{filtered.length} solicitudes</span><small>Actualización cada 30 s</small></div>
+            <div className="crm-list-head"><span>{filtered.length} {filtered.length === 1 ? "solicitud" : "solicitudes"}</span><small>Actualización cada 30 s</small></div>
             <div className="lead-list">
               {loading && <div className="crm-empty">Cargando…</div>}
               {!loading && filtered.length === 0 && <div className="crm-empty"><strong>No hay solicitudes aquí.</strong><span>Los nuevos mensajes aparecerán automáticamente.</span></div>}
