@@ -6,7 +6,7 @@
   background:#f5f5f7; color:#17171c; font:400 15px/1.48 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
   height:100vh; height:100dvh; text-align:left;
 }
-.aq-app {display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden}
+.aq-app {display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); overflow:hidden}
 .aq-app :where(h1,h2,h3,p,dl,dt,dd),.aq-gate :where(h1,p) {margin:0; letter-spacing:normal}
 .aq-app button,.aq-app input,.aq-app textarea {font:inherit;letter-spacing:normal; color:inherit; background:none; border:none; margin:0; padding:0}
 .aq-app button,.aq-app a,.aq-gate a {display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -31,7 +31,7 @@
 .aq-bell {position:relative}
 .aq-bell:before {position:absolute;content:"";width:7px;height:7px;border:2px solid #101013;background:#52db9d;border-radius:50%;left:10px;top:10px}
 .aq-tools>a:hover,.aq-tools button:hover {color:#fff;text-decoration:underline;text-underline-offset:4px}
-.aq-workspace {display:grid;grid-template-columns:clamp(340px,30vw,435px) minmax(0,1fr);min-height:0;max-width:1800px;width:100%;margin-inline:auto}
+.aq-workspace {display:grid;min-width:0;grid-template-columns:clamp(340px,30vw,435px) minmax(0,1fr);min-height:0;max-width:1800px;width:100%;margin-inline:auto}
 .aq-index {display:flex;flex-direction:column;min-width:0;min-height:0;background:white;border-right:1px solid var(--line-aq)}
 .aq-index>header {padding:clamp(20px,2.1vw,34px) clamp(20px,2vw,32px) 10px;border-bottom:1px solid var(--line-aq)}
 .aq-index h1 {display:flex;gap:12px;align-items:center;font-size:clamp(26px,2.1vw,34px);letter-spacing:-.045em;line-height:1.15;font-weight:700;margin-bottom:21px}
@@ -59,6 +59,7 @@
 .aq-item {flex:1;min-width:0}
 .aq-item>span {display:flex;gap:9px;align-items:center}
 .aq-item>span:first-child {justify-content:space-between}
+.aq-item>span:last-child {flex-wrap:wrap;row-gap:4px}
 .aq-item strong,.aq-item .aq-contact-name {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aq-item strong {font-size:16px;letter-spacing:-.025em;font-weight:700}
 .aq-item .aq-contact-name {font-size:14px;color:var(--muted-aq);margin:2px 0 10px}
@@ -96,7 +97,7 @@
 .aq-app .aq-confirm {width:min(385px,calc(100% - 32px));border-radius:22px}
 .aq-confirm>div {padding:26px}
 .aq-confirm h2,.aq-gate h1 {font-size:24px;letter-spacing:-.04em;line-height:1.18;margin:16px 0 9px}
-.aq-confirm p,.aq-gate p {font-size:15px;color:var(--muted-aq);line-height:1.55}
+.aq-confirm p,.aq-gate p {font-size:15px;font-weight:400;color:var(--muted-aq);line-height:1.55}
 .aq-confirm footer {margin-top:22px;display:flex;gap:14px;justify-content:flex-end;flex-wrap:wrap}
 .aq-confirm footer button,.aq-app .aq-solid {font-size:14px;font-weight:600;padding:10px 14px;min-height:44px;border-radius:12px}
 .aq-app .aq-solid {color:white;background:#17171c;padding-inline:19px}
@@ -237,6 +238,8 @@ body .aq-app .aq-card :is(h2,dt,dd,p,time,.aq-person *) {-webkit-user-select:tex
 @media(max-width:375px) {
   .aq-bar {padding:0 12px}
   .aq-app .wordmark {width:83px}
+  .aq-rows .aq-row {gap:10px;padding:16px}
+  .aq-initial {width:39px;height:39px}
   .aq-switch button>svg {display:none}
   .aq-meta time {font-size:11px}
   .aq-identity {gap:8px}

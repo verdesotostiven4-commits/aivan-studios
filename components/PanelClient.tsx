@@ -428,7 +428,7 @@ export default function PanelClient() {
           <h1>Solicitudes <span>{visible.length}</span></h1>
           <div className="aq-search">
             <Icon name="search" size={19}/>
-            <input type="search" placeholder="Buscar negocio, contacto o lugar" aria-label="Buscar solicitudes"
+            <input type="search" placeholder="Buscar negocio o contacto" aria-label="Buscar solicitudes"
               value={search} onChange={e=>{setSearch(e.target.value);setOpened(null);setPinned(null);}}/>
             {search && <button aria-label="Limpiar búsqueda" type="button" onClick={()=>{setSearch("");setOpened(null);setPinned(null);}}><Icon name="x"/></button>}
           </div>
