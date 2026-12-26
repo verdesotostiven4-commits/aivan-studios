@@ -189,3 +189,29 @@
 @media(prefers-reduced-motion:reduce){
  #main-content .av-signoff .flip-fade-word>span{animation:none!important}
 }
+
+/* The entire signoff line is centered for EACH animated word length.
+   Override the former fixed-width grid reserved for the longest word. */
+#main-content .av-signoff .av-wrap>p{
+  display:block!important;
+  text-align:center!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-inline:auto!important;
+  white-space:normal!important;
+}
+#main-content .av-signoff .flip-fade-word.av-signature-rotator{
+  display:inline-block!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  text-align:center!important;
+  vertical-align:baseline!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+#main-content .av-signoff .flip-fade-word.av-signature-rotator>span{
+  display:inline-block!important;
+  width:auto!important;
+  white-space:nowrap!important;
+}
