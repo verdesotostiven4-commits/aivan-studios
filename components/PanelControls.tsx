@@ -117,7 +117,7 @@ export function EndSession({end, disabled, draft}:{end:()=>void; disabled:boolea
       <div>
         <Icon name="exit" size={24}/>
         <h2 id="end-title">¿Cerrar sesión?</h2>
-        <p id="end-details">{draft && "Las notas sin guardar se perderán. "}Para volver a entrar en este dispositivo, abre el enlace privado del equipo.</p>
+        <p id="end-details">{draft && "Las notas sin guardar se perderán. "}Para volver a entrar en este dispositivo, abre el enlace privado del equipo e introduce el PIN.</p>
         <footer>
           <button type="button" onClick={()=>dialog.current?.close()}>Cancelar</button>
           <button type="button" className="aq-solid" onClick={()=>{dialog.current?.close();end();}}>Cerrar sesión</button>

@@ -15,22 +15,23 @@ Deno.serve(async req => {
   try {
     const raw = await req.text();
     if (raw.length > 12000) return response({ok:false},413);
-    const {op, token, id, status, note} = JSON.parse(raw);
+    const {op, token, id, status, note, pin} = JSON.parse(raw);
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return reject();
     const db = createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       {auth:{persistSession:false, autoRefreshToken:false}});
     const now = new Date().toISOString();
     const digest = await hash(token);
     if (op === "open") {
-      const {data:link,error} = await db.from("panel_links").select("id").eq("digest",digest).is("revoked_at",null).maybeSingle();
-      if (error) throw error;
-      if (!link) return reject();
+      if (typeof pin !== "string" || !/^[0-9]{4}$/.test(pin)) return reject();
       const session = Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, "0")).join("");
-      await db.from("panel_sessions").delete().lt("expires_at",now);
-      const {error:write} = await db.from("panel_sessions").insert({
-        digest: await hash(session),link_id:link.id,expires_at:new Date(Date.now()+604800000).toISOString()
+      const {data:outcome,error} = await db.rpc("panel_open_with_pin", {
+        p_link_digest: digest, p_pin: pin, p_session_digest: await hash(session),
       });
-      if (write) throw write;
+      if (error) throw error;
+      if (outcome === "locked") return Response.json({ok:false},{status:429,headers:{"Cache-Control":"private, no-store","Retry-After":"900"}});
+      if (outcome === "unconfigured") return response({ok:false},503);
+      if (outcome !== "ok") return reject();
+      await db.from("panel_sessions").delete().lt("expires_at",now);
       return response({ok:true,session});
     }
     if (op === "close") {
@@ -39,7 +40,7 @@ Deno.serve(async req => {
       return response({ok:true});
     }
     const {data:session,error} = await db.from("panel_sessions")
-      .select("link_id,panel_links!inner(id)").eq("digest",digest).gt("expires_at",now)
+      .select("link_id,panel_links!inner(id)").eq("digest",digest).eq("pin_verified",true).gt("expires_at",now)
       .is("panel_links.revoked_at",null).maybeSingle();
     if (error) throw error;
     if (!session) return reject();

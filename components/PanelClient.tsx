@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { labels, offline, readDetails } from "@/lib/first-contact";
 import { EndSession, Icon, ServiceFolder, Status, StatusPicker, statusLabels } from "./PanelControls";
 import Wordmark from "./Wordmark";
+import PanelPinGate from "./PanelPinGate";
 
 type Lead = {
   id: string; business_name: string; industry: string | null; product_focus: string | null; goal: string | null;
@@ -80,9 +81,10 @@ function ClientAnswers({lead}:{lead:Lead}) {
   </>;
 }
 
-type Payload = { op: "open" | "close" | "list" | "status" | "notes" | "add"; access?: string; id?: string; status?: string; note?: string };
+type Payload = { op: "open" | "close" | "list" | "status" | "notes" | "add"; access?: string; pin?: string; id?: string; status?: string; note?: string };
 type Result = { ok: boolean; leads?: Lead[]; notes?: Note[]; note?: Note; lead?: Partial<Lead> };
 class NoAccess extends Error {}
+class TooManyAttempts extends Error {}
 
 async function request(input: Payload): Promise<Result> {
   const res = await fetch("/api/panel", {
@@ -91,6 +93,7 @@ async function request(input: Payload): Promise<Result> {
     body:JSON.stringify(input), signal:AbortSignal.timeout(16000),
   });
   if (res.status === 401 || res.status === 403) throw new NoAccess();
+  if (res.status === 429) throw new TooManyAttempts();
   if (!res.ok) throw new Error("No se completó la operación.");
   return res.json();
 }
@@ -222,6 +225,7 @@ function ClientRecord({lead,draft,edit,back,update,busy,setWriting,failed,notice
 export default function PanelClient() {
   const [allowed,setAllowed]=useState<boolean|null>(null);
   const [signedOut,setSignedOut]=useState(false);
+  const [access,setAccess]=useState<string|null>(null);
   const [leads,setLeads]=useState<Lead[]>([]);
   const [opened,setOpened]=useState<string|null>(null);
   const [pinned,setPinned]=useState<string|null>(null);
@@ -286,13 +290,13 @@ export default function PanelClient() {
   },[clearPanel]);
 
   const refresh=useCallback(async(manual=false)=>{
-    if(closed.current || pending.current ) return;
+    if(closed.current || pending.current ) return false;
     const version=revision.current;
     pending.current=true;
     if (manual) setSyncing(true);
     try {
       const result=await request({op:"list"});
-      if(closed.current || revision.current!==version) return;
+      if(closed.current || revision.current!==version) return false;
       if(!result.leads) throw new Error();
       const rows=result.leads;
       const first=rows[0];
@@ -303,8 +307,8 @@ export default function PanelClient() {
         }
       } else if(manual) setPanelMessage("Lista actualizada.");
       newest.current=first?.id ?? null;
-      setLeads(rows);setAllowed(true);
-    } catch(e) {failed(e,"No se pudo actualizar la lista. Comprueba la conexión.");}
+      setLeads(rows);setAllowed(true);return true;
+    } catch(e) {failed(e,"No se pudo actualizar la lista. Comprueba la conexión.");return false;}
     finally {pending.current=false;setSyncing(false);}
   },[failed]);
 
@@ -329,10 +333,9 @@ export default function PanelClient() {
     if (access === null) { void refresh(); return; }
     window.history.replaceState(window.history.state,"",window.location.pathname);
     if (!access || !/^[a-f0-9]{64}$/.test(access)) { clearPanel(); return; }
-    void request({op:"open",access}).then(()=>refresh()).catch(e => {
-      failed(e, "No se pudo abrir el panel. Vuelve a usar el enlace privado.");
-    });
-  }, [clearPanel, failed, refresh]);
+    setAccess(access);
+    setAllowed(false);
+  }, [clearPanel, refresh]);
 
 
   useEffect(()=>{
@@ -342,6 +345,24 @@ export default function PanelClient() {
     document.addEventListener("visibilitychange",check);
     return ()=>{window.clearInterval(timer); document.removeEventListener("visibilitychange",check);};
   },[allowed,refresh]);
+
+  async function unlock(pin:string):Promise<string|null> {
+    if (!access) return "Abre de nuevo el enlace privado del equipo.";
+    try {
+      await request({op:"open",access,pin});
+      closed.current=false;
+      newest.current=undefined;
+      setSignedOut(false);
+      const loaded=await refresh();
+      if (!loaded) return "No pudimos cargar las solicitudes. Inténtalo nuevamente.";
+      setAccess(null);
+      return null;
+    } catch(e) {
+      if (e instanceof TooManyAttempts) return "Demasiados intentos. Espera hasta 15 minutos para volver a intentarlo.";
+      if (e instanceof NoAccess) return "PIN incorrecto o enlace inválido. Inténtalo de nuevo.";
+      return "No pudimos verificar el acceso. Comprueba tu conexión.";
+    }
+  }
 
   async function updateStatus(status:string) {
     if (!selected || saving) return;
@@ -362,7 +383,7 @@ export default function PanelClient() {
 
   async function signOut() {
     setSaving(true);
-    try {await request({op:"close"});clearPanel();setSignedOut(true);}
+    try {await request({op:"close"});clearPanel();setAccess(null);setSignedOut(true);}
     catch(e) {failed(e,"No se pudo cerrar la sesión. Vuelve a intentarlo.");}
     finally {setSaving(false);}
   }
@@ -382,18 +403,8 @@ export default function PanelClient() {
     requestAnimationFrame(()=>lastRow.current?.focus({preventScroll:true}));
   }
 
-  if (!allowed) return <main className="aq-gate" id="main-content">
-    <section>
-      <Wordmark/>
-      {allowed===null ? <p role="status">Abriendo el panel…</p> : <>
-        <h1>{signedOut ? "Sesión cerrada" : "Acceso privado"}</h1>
-        <p role="status">{panelMessage || (signedOut
-          ? "Para volver a entrar, abre de nuevo el enlace privado del equipo."
-          : "Abre el enlace privado del equipo para consultar las solicitudes.")}</p>
-        <a href="/"><Icon name="back" size={16}/>Volver al sitio</a>
-      </>}
-    </section>
-  </main>;
+  if (!allowed) return <PanelPinGate loading={allowed===null} linkReady={access!==null}
+    signedOut={signedOut} message={panelMessage} unlock={unlock}/>;
 
   return <div className="aq-app">
     <header className="aq-bar">

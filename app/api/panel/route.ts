@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
     const input = JSON.parse(raw);
     const op = input?.op;
     if (!["open","close","list","notes","add","status"].includes(op)) return denied(400);
+    if (op === "open" && (typeof input.pin !== "string" || !/^[0-9]{4}$/.test(input.pin))) return denied(401);
     const token = op === "open" ? input.access : req.cookies.get(cookie)?.value;
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return denied(401);
     const target = getSupabaseTarget();
@@ -29,10 +30,15 @@ export async function POST(req: NextRequest) {
     const upstream = await fetch(`${target.url}/functions/v1/panel-equipo`, {
       method: "POST", redirect: "error", cache: "no-store",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt}`, apikey: target.key },
-      body: JSON.stringify({op, token, id: input.id, note: input.note, status: input.status}),
+      body: JSON.stringify({op, token, ...(op === "open" ? {pin:input.pin} : {}), id: input.id, note: input.note, status: input.status}),
       signal: AbortSignal.timeout(12000),
     });
-    if (!upstream.ok) return denied([400,401,403,404,429].includes(upstream.status) ? upstream.status : 502);
+    if (upstream.status === 429) {
+      const limited = denied(429);
+      limited.headers.set("Retry-After","900");
+      return limited;
+    }
+    if (!upstream.ok) return denied([400,401,403,404,503].includes(upstream.status) ? upstream.status : 502);
     const result = await upstream.json();
     if (result?.ok !== true) return denied(502);
     if (op === "open") {
