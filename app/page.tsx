@@ -9,7 +9,7 @@ import AipackPlans from "@/components/AipackPlans";
 import FooterVideo from "@/components/FooterVideo";
 import { BridgeSequence, FlipFadeWord, StatementMaskReveal } from "@/components/BrandMotion";
 
-// Subconjunto de Bumbbled para las cuatro expresiones de la marca.
+// Subconjunto de Bumbbled para las expresiones de la marca y el cierre.
 const accent = localFont({
   src: "./fonts/Bumbbled-Regular.woff2",
   weight: "400",
@@ -93,7 +93,7 @@ export default function Home() {
 
       <section className="av-signoff">
         <div className="av-wrap">
-          <p>Para marcas que quieren <FlipFadeWord words={["crecer.", "conectar.", "evolucionar."]} /></p>
+          <p className="av-signoff-rotating-line"><span className="av-signoff-prefix">Para marcas que quieren</span><FlipFadeWord words={["crecer", "conectar", "evolucionar"]} /></p>
           <h2>La siguiente versión de tu marca puede empezar hoy.</h2>
         </div>
       </section>
