@@ -1,6 +1,6 @@
 # AIVAN STUDIOS · Continuidad del proyecto
 
-Actualizado el 25 de diciembre de 2026. El objetivo es que un negocio de Galápagos entienda la oferta, elija cómo trabajar con el estudio y envíe su situación antes de la primera reunión.
+Actualizado el 26 de diciembre de 2026. El objetivo es que un negocio de Galápagos entienda la oferta, elija cómo trabajar con el estudio y envíe su situación antes de la primera reunión.
 
 ## Cómo retomar en otro chat
 
@@ -42,6 +42,10 @@ El recorrido sigue `components/BriefForm.tsx` → `app/api/brief/route.ts` → f
 5. Cuando se elija el dominio, configurar DNS, URL canónica y el enlace privado de acceso al panel. No se eligió ni compró dominio en esta entrega.
 
 ## Última revisión
+
+- 26 de diciembre de 2026 · `main` · Panel interno. La bandeja y la ficha se muestran en paralelo en escritorio. En vistas de hasta 860 px se abre una ficha por vez. Preguntas en negrita agrupadas por objetivos, negocio y presencia. El filtro y el selector de estado comparten colores y etiquetas. Las notas tienen su propia pestaña. Los borradores solo viven en la pestaña abierta y se separan por solicitud. «Cerrar sesión» pide confirmación.
+- Se conserva el enlace privado y el contrato con la API. Sin cambios en la portada, el formulario, la base ni la autenticación. Pasaron las cinco pruebas locales. Se probó la interfaz con datos simulados a 320, 390, 440, 920 y 1363 px, incluidos cambios de estado, notas y cierre de sesión. Se comprobó que un nombre largo no desborda la lista y que una búsqueda sin tildes encuentra coincidencias. La rama `aivan/revision-interfaz-panel` contiene una simulación y una ruta de prueba, nunca integrarla en producción.
+- Al retomar, confirmar la versión de `main` en Vercel. Si el equipo desea probar la persistencia de una nota o estado real, hacerlo con una solicitud de prueba autorizada y verificarla tras recargar. Esta revisión no modificó datos reales.
 
 - 25 de diciembre de 2026 · En «Presencia», «Indica el lugar» recupera el ancho completo del campo de texto. Solo las opciones de selección y las casillas conservan los 18 px. Pasaron las cuatro pruebas de primer contacto, incluida la de «Otro» con Floreana. Al verificar en la web, elegir «Otro», escribir un lugar y comprobar que se conserva al avanzar y volver. No hace falta enviar una solicitud.
 
