@@ -1,0 +1,31 @@
+/* Instant Lab: isolated mobile refinements; desktop layout unchanged. */
+@media (max-width: 767px) {
+  html,body {max-width:100%;overflow-x:clip}
+  img,video,svg {max-width:100%}
+  .av-wrap {width:min(100% - 36px, 1280px);margin-inline:auto}
+  .av-story h2,.av-services h2,.process-section h2,.av-signoff h2 {overflow-wrap:normal;text-wrap:balance;letter-spacing:-.045em}
+  .av-story-body,.process-intro-copy p,.method-takeaways p {line-height:1.65}
+  .av-values {display:flex;flex-wrap:wrap;gap:8px}
+  .av-values li {white-space:normal}
+  .process-rail article {min-width:0}
+  .process-rail article>div {min-width:0}
+  .av-legal {gap:20px}
+  .av-legal nav {display:flex;flex-wrap:wrap;gap:12px 20px}
+  .av-call {max-width:100%}
+  .av-call strong {overflow-wrap:anywhere}
+  .hero,.av-story,.av-services,.av-packs,.av-bridge,.process-section,.contact-section,.av-signoff {max-width:100%}
+  button,input,select,textarea {max-width:100%}
+  input,select,textarea {font-size:16px}
+  a,button {touch-action:manipulation}
+}
+@media (max-width: 390px) {
+  .av-wrap {width:calc(100% - 28px)}
+  .av-story h2,.av-services h2,.process-section h2,.av-signoff h2 {letter-spacing:-.035em}
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .av-wrap {width:min(100% - 56px, 1280px)}
+  .av-story h2,.av-services h2,.process-section h2 {text-wrap:balance}
+}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+}
