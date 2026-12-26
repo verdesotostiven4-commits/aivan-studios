@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import StudioFolder from "./StudioFolder";
 
 const plans = [
@@ -23,6 +23,20 @@ const plans = [
 
 export default function AipackPlans() {
   const [index, setIndex] = useState<number | null>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const revealPlan = (next: number | null) => {
+    setIndex(next);
+    if (next === null) return;
+    // Wait for React to reveal the details before positioning them in the viewport.
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const details = detailsRef.current;
+        if (!details) return;
+        const top = details.getBoundingClientRect().top + window.scrollY - 92;
+        window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      });
+    });
+  };
   const plan = index === null ? null : plans[index];
   return (
     <div className="av-wrap" data-reveal>
@@ -31,14 +45,14 @@ export default function AipackPlans() {
       <div className="av-pack-grid" role="group" aria-label="Elige un paquete para ver qué incluye">
         {plans.map((item, i) => (
           <button key={item.name} type="button" aria-expanded={index === i} aria-controls="av-includes"
-            onClick={() => setIndex(index === i ? null : i)} data-pack={item.name}>
+            onClick={() => revealPlan(index === i ? null : i)} data-pack={item.name}>
             <StudioFolder />
             <strong>{item.eyebrow}<span aria-hidden="true">{index === i ? "−" : "+"}</span></strong>
             <small>{i === 0 ? "14 días" : "Mensual"}</small>
           </button>
         ))}
       </div>
-      <div id="av-includes" aria-live="polite" hidden={!plan}>
+      <div ref={detailsRef} id="av-includes" aria-live="polite" hidden={!plan} style={{ scrollMarginTop: 92 }}>
         {plan && <article key={plan.name}>
           <div>
             <p className="micro-label">{plan.eyebrow} · {index === 0 ? "14 DÍAS" : "MENSUAL"}</p>
