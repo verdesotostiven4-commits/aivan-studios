@@ -134,3 +134,22 @@
  .av-credits .av-credit-item{gap:7px!important}
  .av-credits .av-credit-item>span{font-size:9px!important;min-height:3em!important;letter-spacing:.09em!important}
 }
+
+/* Final credits: source image icons, deliberately subordinate to AIVAN. */
+.av-credits .av-credit-item{gap:4px!important}
+.av-credits .av-credit-icon{
+ display:block!important;
+ width:clamp(58px,6.5vw,78px)!important;
+ height:clamp(58px,6.5vw,78px)!important;
+ max-width:none!important;
+ object-fit:contain!important;
+ filter:none!important;
+ border:0!important;
+ background:transparent!important;
+}
+.av-credits .av-credit-item>span{min-height:2em!important}
+@media(max-width:600px){
+ .av-credits{row-gap:8px!important;padding-top:24px!important;padding-bottom:36px!important}
+ .av-credits .av-credit-icon{width:64px!important;height:64px!important}
+ .av-credits .av-credit-item>span{min-height:2.5em!important}
+}
