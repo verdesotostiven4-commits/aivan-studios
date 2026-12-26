@@ -816,7 +816,7 @@ export function FlipFadeWord({ words }: { words: string[] }) {
   }, [active, reduced, words.length]);
 
   return (
-    <span ref={rootRef} className="flip-fade-word av-signature-rotator" style={{ ["--flipfade-width" as string]: `${width + 1}ch`, fontFamily: "var(--av-script), cursive", fontSize: "1.25em", fontWeight: 400, lineHeight: 1.1 }}>
+    <span ref={rootRef} className="flip-fade-word av-signature-rotator" style={{ width: "auto", display: "inline-block", textAlign: "center", fontFamily: "var(--av-script), cursive", fontSize: "1.25em", fontWeight: 400, lineHeight: 1.1 }}>
       <span key={words[index]} style={{ fontFamily: "var(--av-script), cursive", color: "transparent", WebkitTextFillColor: "transparent", backgroundImage: "linear-gradient(100deg,#f2c12b 2%,#ff7126 25%,#e71d56 44%,#b21796 57%,#745fe9 76%,#45bcff 98%)", backgroundClip: "text", WebkitBackgroundClip: "text" }}>{words[index]}</span>
     </span>
   );
