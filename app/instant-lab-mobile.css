@@ -48,3 +48,34 @@
   .cinematic-hero .cinema-copy{padding-inline:7%!important}
   .cinematic-hero .cinema-copy h1{font-size:clamp(48px,8vw,70px)!important}
 }
+
+/* AIPACK folders: open only while selected; tapping again closes them,
+   including on touch devices where :hover can remain sticky. */
+.av-pack-grid button[aria-expanded="false"] .av-folder{
+  transform:translateY(0);
+}
+.av-pack-grid button[aria-expanded="false"] .av-cover{
+  transform:rotateX(0deg);
+}
+.av-pack-grid button[aria-expanded="false"] .av-sheet{
+  transform:translateY(0);
+}
+.av-pack-grid button[aria-expanded="true"] .av-folder{
+  transform:translateY(-6px);
+}
+.av-pack-grid button[aria-expanded="true"] .av-cover{
+  transform:rotateX(-22deg);
+}
+.av-pack-grid button[aria-expanded="true"] .av-sheet{
+  transform:translateY(-10%);
+}
+@media(hover:hover) and (pointer:fine){
+  .av-pack-grid button[aria-expanded="false"]:hover .av-folder{transform:translateY(-6px)}
+  .av-pack-grid button[aria-expanded="false"]:hover .av-cover{transform:rotateX(-22deg)}
+  .av-pack-grid button[aria-expanded="false"]:hover .av-sheet{transform:translateY(-10%)}
+}
+@media(hover:none){
+  .av-pack-grid button[aria-expanded="false"]:is(:hover,:focus-visible) .av-folder{transform:translateY(0)}
+  .av-pack-grid button[aria-expanded="false"]:is(:hover,:focus-visible) .av-cover{transform:rotateX(0deg)}
+  .av-pack-grid button[aria-expanded="false"]:is(:hover,:focus-visible) .av-sheet{transform:translateY(0)}
+}
