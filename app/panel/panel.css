@@ -259,3 +259,64 @@ body .aq-app .aq-card :is(h2,dt,dd,p,time,.aq-person *) {-webkit-user-select:tex
 @media(prefers-reduced-motion:reduce) {
   .aq-app * {animation:none!important;transition:none!important}
 }
+
+/* Private entry screen only — the approved workspace is unchanged. */
+.aq-gate.aq-pin-gate {
+  color:#f7f7fa;
+  background:radial-gradient(ellipse at 8% 4%,#e8751730 0%,transparent 36%),
+    radial-gradient(ellipse at 90% 95%,#5668f834 0%,transparent 42%),#08080d;
+  padding:clamp(18px,5vw,48px);
+  min-height:100svh;
+}
+.aq-pin-gate .aq-pin-card {
+  width:min(100%,434px);
+  padding:clamp(26px,6vw,44px);
+  background:#15151c;
+  border:1px solid #ffffff20;
+  border-radius:28px;
+  text-align:center;
+  box-shadow:0 24px 80px #0009;
+}
+.aq-pin-gate .aq-pin-card::before {height:3px;background:var(--spectrum-aq)}
+.aq-pin-gate .aq-pin-card .wordmark {width:150px;height:auto;margin:0 auto 32px;color:#fff}
+.aq-pin-lock {
+  width:58px;height:58px;margin:0 auto 17px;
+  border:1px solid transparent;border-radius:19px;
+  background:linear-gradient(#1c1c25,#1c1c25) padding-box,var(--spectrum-aq) border-box;
+  display:grid;place-items:center;color:#fff;
+}
+.aq-pin-gate .aq-pin-card h1 {font-size:clamp(27px,6vw,32px);font-weight:750;letter-spacing:-.045em;margin:0 0 10px}
+.aq-pin-gate .aq-pin-card p {color:#b9b9c6;font-size:15px;line-height:1.6;max-width:31ch;margin:0 auto}
+.aq-pin-form {margin:27px 0 0;text-align:left}
+.aq-pin-label {display:block;color:#dddde7;font-size:12px;font-weight:650;margin-bottom:10px;letter-spacing:.02em}
+.aq-pin-input {position:relative;isolation:isolate}
+.aq-pin-cells {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.aq-pin-cells span {
+  display:grid;place-items:center;aspect-ratio:1;max-height:76px;min-width:0;
+  background:#0d0d13;border:1px solid #ffffff25;border-radius:13px;
+  color:white;font-size:29px;line-height:1;
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.aq-pin-cells span[data-filled="true"] {border-color:#7777a4;background:#202032}
+.aq-pin-input:focus-within .aq-pin-cells span[data-active="true"] {border-color:#a28bff;box-shadow:0 0 0 3px #8975ff24}
+.aq-pin-input.aq-pin-invalid .aq-pin-cells span {border-color:#ff7385}
+.aq-pin-input input {
+  position:absolute;inset:0;width:100%;height:100%;opacity:.001;cursor:text;
+  padding:0;border:0;font-size:24px;background:transparent;color:transparent;
+}
+.aq-pin-feedback {min-height:49px;padding:11px 0;color:#b9b9c6;font-size:12px;line-height:1.45}
+.aq-pin-invalid + .aq-pin-feedback {color:#ff9aa7}
+.aq-pin-enter {
+  width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--spectrum-aq);border:0;border-radius:13px;color:#fff;font-weight:700;
+  font-size:15px;min-height:52px;cursor:pointer;transition:opacity .2s ease;
+}
+.aq-pin-enter:disabled {background:#292934;color:#9292a5;cursor:default}
+.aq-pin-enter:focus-visible {outline:3px solid #ad9cff;outline-offset:3px}
+.aq-pin-gate .aq-pin-home {color:#c8c8d4;margin-top:25px;min-height:42px}
+.aq-pin-gate .aq-pin-home:hover {color:#fff}
+@media(max-width:360px) {
+  .aq-pin-gate .aq-pin-card {padding:25px 20px;border-radius:22px}
+  .aq-pin-cells {gap:7px}.aq-pin-cells span{border-radius:10px}
+}
+@media(prefers-reduced-motion:reduce) {.aq-pin-gate *{transition:none!important}}
