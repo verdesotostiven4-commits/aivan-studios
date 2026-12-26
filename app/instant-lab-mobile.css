@@ -79,3 +79,58 @@
   .av-pack-grid button[aria-expanded="false"]:is(:hover,:focus-visible) .av-cover{transform:rotateX(0deg)}
   .av-pack-grid button[aria-expanded="false"]:is(:hover,:focus-visible) .av-sheet{transform:translateY(0)}
 }
+
+/* Footer: balanced partner credits using monochrome artwork supplied by client. */
+.av-credits{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,240px))!important;
+  justify-content:center!important;
+  align-items:start!important;
+  column-gap:clamp(24px,6vw,90px)!important;
+  row-gap:22px!important;
+  padding:32px 24px 52px!important;
+}
+.av-credits>a:first-child{
+  grid-column:1/-1!important;
+  display:flex!important;
+  justify-content:center!important;
+  margin:0 auto 4px!important;
+}
+.av-credits .av-credit-item{
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.av-credits .av-credit-item>span{
+  display:block!important;
+  width:100%!important;
+  min-height:2.8em!important;
+  text-align:center!important;
+  font-size:10px!important;
+  line-height:1.4!important;
+  letter-spacing:.13em!important;
+  text-transform:uppercase!important;
+  color:#bfc0c7!important;
+}
+.av-credits .av-credit-logo{
+  display:block!important;
+  width:100%!important;
+  height:76px!important;
+  max-width:210px!important;
+  overflow:visible!important;
+  flex:none!important;
+}
+.av-credits .av-credit-kiubo{max-width:210px!important}
+.av-credits .av-credit-bystiven{max-width:210px!important}
+@media(max-width:600px){
+ .av-credits{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:clamp(14px,4vw,24px)!important;padding:32px 20px 48px!important}
+ .av-credits .av-credit-logo{height:64px!important;max-width:100%!important}
+ .av-credits .av-credit-item{gap:7px!important}
+ .av-credits .av-credit-item>span{font-size:9px!important;min-height:3em!important;letter-spacing:.09em!important}
+}
