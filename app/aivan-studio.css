@@ -200,7 +200,7 @@
 .av-options>div label:has(input:checked) { border-color: #0c0c10; background: #f2f2f5; box-shadow: inset 0 0 0 .5px #101012 }
 .av-options .av-field { margin-top: 18px }
 .av-consent { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; line-height: 1.5 }
-.av-options input,.av-consent input { flex: 0 0 auto; margin: 0; width: 18px; height: 18px; accent-color: #0a0a0e; cursor: pointer }
+.av-options input[type="radio"],.av-options input[type="checkbox"],.av-consent input { flex: 0 0 auto; margin: 0; width: 18px; height: 18px; accent-color: #0a0a0e; cursor: pointer }
 .av-consent input { margin-top: 2px }
 .av-contact input,.av-contact textarea { scroll-margin-block: 18px }
 .av-error { font-size: 15px; color: #a01838; line-height: 1.5; margin: 22px 0 0 }

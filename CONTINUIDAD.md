@@ -43,6 +43,8 @@ El recorrido sigue `components/BriefForm.tsx` → `app/api/brief/route.ts` → f
 
 ## Última revisión
 
+- 25 de diciembre de 2026 · En «Presencia», «Indica el lugar» recupera el ancho completo del campo de texto. Solo las opciones de selección y las casillas conservan los 18 px. Pasaron las cuatro pruebas de primer contacto, incluida la de «Otro» con Floreana. Al verificar en la web, elegir «Otro», escribir un lugar y comprobar que se conserva al avanzar y volver. No hace falta enviar una solicitud.
+
 - 25 de diciembre de 2026 · Rama `aivan/prueba-supabase`. Tablas de solicitudes, notas, enlaces y sesiones con permisos restringidos. Probados en una transacción el acceso autorizado y el rechazo de lectura externa. Funciones submit-brief y panel-equipo desplegadas. Se conserva WhatsApp bajo el formulario y se añade el botón para llamar a Alexander en el pie.
 - La prueba del navegador en Vercel confirmó la recepción de las 13 respuestas, el enlace privado, la persistencia de estado y notas y el cierre de sesión. Se corrigió el reingreso al pegar el enlace en la misma pestaña. Verificar la versión publicada al retomar el proyecto.
 - Para repetir las pruebas locales, usar `node --experimental-strip-types --test tests/*.mjs` con Node 22.14 o posterior y `npm run typecheck` y `npm run build` con dependencias instaladas.
