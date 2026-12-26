@@ -29,3 +29,22 @@
 @media (prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
 }
+/* V2: visibly restore the desktop cinematic composition on phones. */
+@media(max-width:760px){
+  .cinematic-hero{min-height:100svh!important;display:flex!important;align-items:flex-end!important;overflow:hidden!important}
+  .cinematic-hero .cinema-backdrops{position:absolute!important;inset:0!important}
+  .cinematic-hero .cinema-photo,.cinematic-hero .cinema-video{width:100%!important;height:100%!important;object-fit:cover!important;object-position:var(--hero-mobile-position,center)!important}
+  .cinematic-hero .cinema-video[data-scene="team"]{height:100%!important;mask-image:none!important;filter:grayscale(.7) contrast(1.07) brightness(.86)!important}
+  .cinematic-hero .cinema-shade{background:linear-gradient(0deg,rgba(5,5,9,.96) 0%,rgba(5,5,9,.78) 35%,rgba(5,5,9,.24) 78%,rgba(5,5,9,.38) 100%)!important}
+  .cinematic-hero .cinema-copy{position:relative!important;z-index:3!important;width:100%!important;max-width:none!important;margin:0!important;padding:135px 6% max(62px,env(safe-area-inset-bottom))!important}
+  .cinematic-hero .cinema-copy h1{font-size:clamp(37px,9.4vw,69px)!important;line-height:1.04!important;letter-spacing:-.055em!important;max-width:100%!important}
+  .cinematic-hero .cinema-line{max-width:100%!important}
+  .cinematic-hero .cinema-lead{font-size:clamp(14px,3.7vw,17px)!important;line-height:1.58!important;max-width:470px!important}
+  .cinematic-hero .cinema-actions{display:flex!important;flex-wrap:wrap!important;gap:12px!important;align-items:center!important}
+  .site-header{max-width:100vw!important}
+  .av-story,.av-services,.process-section,.av-signoff{overflow-x:clip}
+}
+@media(min-width:480px) and (max-width:760px){
+  .cinematic-hero .cinema-copy{padding-inline:7%!important}
+  .cinematic-hero .cinema-copy h1{font-size:clamp(48px,8vw,70px)!important}
+}
